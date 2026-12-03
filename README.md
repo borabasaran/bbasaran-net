@@ -112,6 +112,8 @@ Ziyaretler kendiliğinden sayılır (her sayfa yolu için oturumda bir kez). Sit
 <script>window.bbOlcum=window.bbOlcum||function(){(window.bbOlcumKuyruk=window.bbOlcumKuyruk||[]).push(arguments);};</script>
 ```
 
+Gizlilik metni çerez kullanılmadığını söyleyen sitelerde betik `data-cerez="yok"` ile yüklenir ve `lib/siteler.js`'de `cerezsiz: true` yazılır: tarayıcıya hiçbir şey yazılmaz, cihaz türü ve oturum tutulmaz; sunucu kişiyi IP adresi, tarayıcı kimliği, gün ve gizli değerden üretilen, geri çevrilemeyen ve ertesi gün değişen bir değerle yalnızca gün içinde ayırt eder (gizli değer: `SAYAC_SIRRI`, yoksa `SUPABASE_ANAHTAR`). İlan Radarı ve Kongre böyle sayılır. Editörlü Kitap kendi çerezsiz sayacını aynı projedeki `page_views` tablosuna yazar; panel onu doğrudan okur (`kaynak: 'page_views'`). `data-haric="/verwaltung"` verilen yollar sayılmaz; tek sayfalık uygulamalarda adres değiştikçe yeni yol da sayılır. Sayfa yolundaki kimlik, kod ve erişim anahtarı gibi uzun parçalar `:id` olarak gönderilir. Robotlar sayılmaz.
+
 Sitenin bir içerik güvenlik politikası (CSP) varsa `script-src` için `https://bbasaran.net`, `connect-src` için `https://bbasaran.net` eklenmelidir.
 
 - Alanlar: `site`, `tur` (`ziyaret` ya da siteye özel), `yol` (sorgusuz sayfa yolu), `gelis` (gelinen alan adı ya da `etiket:x`), `ad`, `etiket`, `sayi`, `basari`, `ziyaretci`, `oturum`, `cihaz`, `ulke`.

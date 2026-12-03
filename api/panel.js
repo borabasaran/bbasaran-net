@@ -514,11 +514,12 @@ function kurulmadiMi(r, j) {
   return r.status === 404 || (j && (j.code === 'PGRST205' || j.code === '42P01'));
 }
 
-async function siteSatirlari(url, anahtar, sorgu, sinir) {
+async function siteSatirlari(url, anahtar, sorgu, sinir, tablo) {
   var tum = [];
   var parca = 1000;
+  var sira = tablo === 'page_views' ? 'occurred_at.asc,id.asc' : 'olusturuldu.asc,id.asc';
   for (var atla = 0; atla < sinir; atla += parca) {
-    var r = await supabaseIstek(url, anahtar, '/rest/v1/site_olaylar?' + sorgu + '&order=olusturuldu.asc,id.asc&limit=' + parca + '&offset=' + atla);
+    var r = await supabaseIstek(url, anahtar, '/rest/v1/' + (tablo || 'site_olaylar') + '?' + sorgu + '&order=' + sira + '&limit=' + parca + '&offset=' + atla);
     if (!r.ok) {
       var j = await r.json().catch(function () { return {}; });
       var e = new Error('Site olayları okunamadı (' + (j.message || ('HTTP ' + r.status)) + ')');
@@ -533,12 +534,34 @@ async function siteSatirlari(url, anahtar, sorgu, sinir) {
   return { olaylar: tum, kesik: true };
 }
 
+// Kendi çerezsiz sayacını page_views tablosuna yazan siteler (Editörlü Kitap) için satırlar
+// site_olaylar biçimine çevrilir: her satır bir ziyarettir, kişi o güne özgü özet değerdir.
+function sayfaGorunumleri(satirlar, site) {
+  return (satirlar || []).map(function (r) {
+    return {
+      site: site, olusturuldu: r.occurred_at, gun: r.day, tur: 'ziyaret', yol: r.path || '/',
+      gelis: r.referrer_host || null, ulke: r.country || null,
+      ziyaretci: r.visitor_hash ? 'h:' + r.day + ':' + r.visitor_hash : null
+    };
+  });
+}
+
+async function disSiteSatirlari(url, anahtar, site, filtre, sinir) {
+  if (site.kaynak !== 'page_views') return { olaylar: [], kesik: false };
+  try {
+    var o = await siteSatirlari(url, anahtar, 'select=occurred_at,day,path,visitor_hash,country,referrer_host&' + filtre, sinir, 'page_views');
+    return { olaylar: sayfaGorunumleri(o.olaylar, site.kimlik), kesik: o.kesik };
+  } catch (e) {
+    return { olaylar: [], kesik: false, hata: e.message };
+  }
+}
+
 // Site listesi: her site için aralıktaki kişi, ziyaret, olay ve son bakıştan beri yeni hareket.
 // bakislar: { site: ISO zaman } (paneli açan tarayıcıda tutulur).
 function sitelerOzet(olaylar, bakislar) {
   bakislar = bakislar || {};
   var h = {};
-  SITELER.forEach(function (s) { h[s.kimlik] = { kimlik: s.kimlik, ad: s.ad, alan: s.alan, kisi: 0, ziyaret: 0, olay: 0, yeni: 0, yeniOlay: 0, son: null, _k: {} }; });
+  SITELER.forEach(function (s) { h[s.kimlik] = { kimlik: s.kimlik, ad: s.ad, alan: s.alan, cerezsiz: !!s.cerezsiz, kisi: 0, ziyaret: 0, olay: 0, yeni: 0, yeniOlay: 0, son: null, _k: {} }; });
   (olaylar || []).forEach(function (o) {
     var x = h[o.site];
     if (!x) return;
@@ -675,11 +698,17 @@ async function siteler(res, b) {
       var z = Date.parse(bakislar[s]);
       if (!isNaN(z) && (enEski == null || z < enEski)) enEski = z;
     });
+    var disler = SITELER.filter(function (s) { return s.kaynak; });
+    var ekler = await Promise.all(disler.map(function (s) { return disSiteSatirlari(url, anahtar, s, 'day=gte.' + bas, SITE_SINIRI); }));
     var satirlar = o.olaylar;
+    ekler.forEach(function (e) { satirlar = satirlar.concat(e.olaylar); });
     if (enEski != null && new Date(enEski).toISOString().slice(0, 10) < bas) {
-      var ek = await siteSatirlari(url, anahtar, 'select=site,olusturuldu,tur&olusturuldu=gt.' +
-        encodeURIComponent(new Date(enEski).toISOString()) + '&gun=lt.' + bas, SITE_SINIRI);
-      var yeniler = sitelerOzet(ek.olaylar, bakislar);
+      var eskiZaman = encodeURIComponent(new Date(enEski).toISOString());
+      var ek = await siteSatirlari(url, anahtar, 'select=site,olusturuldu,tur&olusturuldu=gt.' + eskiZaman + '&gun=lt.' + bas, SITE_SINIRI);
+      var eskiler = ek.olaylar;
+      var eskiDis = await Promise.all(disler.map(function (s) { return disSiteSatirlari(url, anahtar, s, 'occurred_at=gt.' + eskiZaman + '&day=lt.' + bas, SITE_SINIRI); }));
+      eskiDis.forEach(function (e) { eskiler = eskiler.concat(e.olaylar); });
+      var yeniler = sitelerOzet(eskiler, bakislar);
       var ozet = sitelerOzet(satirlar, bakislar);
       ozet.forEach(function (x, i) { x.yeni += yeniler[i].yeni; x.yeniOlay += yeniler[i].yeniOlay; });
       return yanit(res, 200, { ok: true, durum: 'hazir', siteler: ozet, kesik: o.kesik });
@@ -700,10 +729,14 @@ async function siteAyrinti(res, b) {
   var gun = Math.min(Math.max(parseInt(b.gun, 10) || 30, 1), 365);
   var bas = baslangicGunu(gun);
   try {
-    var o = await siteSatirlari(url, anahtar, 'select=olusturuldu,gun,tur,yol,gelis,ad,etiket,sayi,basari,ziyaretci,oturum,cihaz,ulke' +
-      '&site=eq.' + encodeURIComponent(site.kimlik) + '&gun=gte.' + bas, 20000);
+    var o = site.kaynak
+      ? await disSiteSatirlari(url, anahtar, site, 'day=gte.' + bas, 20000)
+      : await siteSatirlari(url, anahtar, 'select=olusturuldu,gun,tur,yol,gelis,ad,etiket,sayi,basari,ziyaretci,oturum,cihaz,ulke' +
+        '&site=eq.' + encodeURIComponent(site.kimlik) + '&gun=gte.' + bas, 20000);
+    if (o.hata) return hata(res, 502, o.hata);
     var veri = siteDerle(o.olaylar, bas, gun);
     veri.kesik = o.kesik;
+    veri.cerezsiz = !!site.cerezsiz;
     return yanit(res, 200, { ok: true, durum: 'hazir', site: site.kimlik, ozet: veri });
   } catch (e) {
     if (e.kurulmadi) return yanit(res, 200, { ok: true, durum: 'kurulmadi' });

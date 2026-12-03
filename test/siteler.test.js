@@ -43,3 +43,17 @@ test('toplayıcı yalnızca kayıtlı siteyi kendi alan adından kabul eder', ()
   const a = satirKur({ site: 'bibliolab', tur: 'Analiz', ad: 'Konu!', etiket: 'TR Dizin + Scopus CSV<b>', sayi: -1, basari: 'evet' }, 'https://bibliolab.bbasaran.net');
   assert.deepStrictEqual([a.tur, a.ad, a.etiket, a.sayi, a.basari], ['analiz', 'konu', 'TR Dizin + Scopus CSVb', null, null]);
 });
+
+test('çerezsiz sitede kişi günlük değerle ayrılır; cihaz, oturum ve çerez numarası tutulmaz', () => {
+  const istek = { ip: '1.2.3.4', tarayici: 'Mozilla/5.0', sir: 'gizli', simdi: Date.parse('2026-12-03T10:00:00Z') };
+  const a = satirKur({ site: 'kongre', tur: 'ziyaret', yol: '/', ziyaretci: 'ab12cd34ef56', oturum: 'qwerty12', cihaz: 'telefon' }, 'https://kongre.bbasaran.net', 'DE', istek);
+  assert.match(a.ziyaretci, /^g[0-9a-f]{20}$/);
+  assert.deepStrictEqual([a.oturum, a.cihaz], [null, null]);
+  const ayniGun = satirKur({ site: 'kongre', tur: 'ziyaret' }, 'https://kongre.bbasaran.net', 'DE', { ...istek, simdi: istek.simdi + 3600000 });
+  const ertesiGun = satirKur({ site: 'kongre', tur: 'ziyaret' }, 'https://kongre.bbasaran.net', 'DE', { ...istek, simdi: istek.simdi + 86400000 });
+  assert.strictEqual(ayniGun.ziyaretci, a.ziyaretci);
+  assert.notStrictEqual(ertesiGun.ziyaretci, a.ziyaretci);
+  assert.strictEqual(satirKur({ site: 'kongre', tur: 'ziyaret', ic: true }, 'https://kongre.bbasaran.net').gelis, 'site içi');
+  // kendi sayacı olan site betikten olay kabul etmez
+  assert.strictEqual(satirKur({ site: 'kitap', tur: 'ziyaret' }, 'https://kitap.bbasaran.net'), null);
+});

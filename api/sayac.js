@@ -3,7 +3,11 @@
 // ve kendi alan adından gelen olaylar kabul edilir. 'ziyaretci' sitenin bb_z çerezindeki
 // rastgele numaradır; IP adresi, e-posta ya da form içeriği saklanmaz. Gelinen adresin
 // yalnızca alan adı tutulur; ülke Vercel'in istek başlığındaki iki harfli koddur.
+// Çerezsiz sitelerde (lib/siteler.js: cerezsiz) 'ziyaretci', IP adresi, tarayıcı kimliği,
+// gün ve sunucudaki gizli değerden üretilen, geri çevrilemeyen ve ertesi gün değişen bir
+// değerdir; IP ve tarayıcı kimliği saklanmaz. Bu sitelerde oturum ve cihaz türü tutulmaz.
 'use strict';
+var crypto = require('crypto');
 var SITELER = require('../lib/siteler.js');
 var CIHAZLAR = ['masaustu', 'telefon', 'tablet'];
 
@@ -45,10 +49,23 @@ function gelis(v, alan) {
   } catch (e) { return null; }
 }
 
-function satirKur(b, origin, ulke) {
+var ROBOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python/i;
+
+function bugun(simdi) {
+  return new Date((simdi || Date.now()) + 3 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+// Gün içinde aynı kişiyi ayırt eden, geri çevrilemeyen değer (çerezsiz siteler için).
+function gunlukDeger(ip, tarayici, sir, simdi) {
+  if (!ip || !sir) return null;
+  return 'g' + crypto.createHmac('sha256', sir).update(ip + '|' + (tarayici || '') + '|' + bugun(simdi)).digest('hex').slice(0, 20);
+}
+
+function satirKur(b, origin, ulke, istek) {
   if (!b) return null;
   var site = siteBul(b.site);
-  if (!site || origin !== 'https://' + site.alan) return null;
+  if (!site || site.kaynak || origin !== 'https://' + site.alan) return null;
+  istek = istek || {};
   var tur = kod(b.tur);
   if (!tur) return null;
   var sayi = Number(b.sayi);
@@ -57,14 +74,15 @@ function satirKur(b, origin, ulke) {
     site: site.kimlik,
     tur: tur,
     yol: yol(b.yol),
-    gelis: tur === 'ziyaret' ? (et && /^[a-z0-9-]{1,30}$/.test(et) ? 'etiket:' + et : gelis(b.gelis, site.alan)) : null,
+    gelis: tur !== 'ziyaret' ? null : b.ic === true ? 'site içi' :
+      (et && /^[a-z0-9-]{1,30}$/.test(et) ? 'etiket:' + et : gelis(b.gelis, site.alan)),
     ad: kod(b.ad),
     etiket: tur === 'ziyaret' ? null : et,
     sayi: b.sayi != null && Number.isFinite(sayi) && sayi >= 0 ? Math.min(Math.round(sayi), 100000000) : null,
     basari: typeof b.basari === 'boolean' ? b.basari : null,
-    ziyaretci: kimlik(b.ziyaretci),
-    oturum: kimlik(b.oturum),
-    cihaz: CIHAZLAR.indexOf(b.cihaz) >= 0 ? b.cihaz : null,
+    ziyaretci: site.cerezsiz ? gunlukDeger(istek.ip, istek.tarayici, istek.sir, istek.simdi) : kimlik(b.ziyaretci),
+    oturum: site.cerezsiz ? null : kimlik(b.oturum),
+    cihaz: !site.cerezsiz && CIHAZLAR.indexOf(b.cihaz) >= 0 ? b.cihaz : null,
     ulke: typeof ulke === 'string' && /^[A-Z]{2}$/.test(ulke) ? ulke : null
   };
 }
@@ -96,7 +114,13 @@ async function handler(req, res) {
   var anahtar = process.env.SUPABASE_ANAHTAR || '';
   if (!url || !anahtar) return bitir(req, res, 204);
 
-  var satir = satirKur(govde(req), req.headers.origin, req.headers['x-vercel-ip-country']);
+  var tarayici = String(req.headers['user-agent'] || '');
+  if (ROBOT.test(tarayici)) return bitir(req, res, 204);
+  var satir = satirKur(govde(req), req.headers.origin, req.headers['x-vercel-ip-country'], {
+    ip: String(req.headers['x-forwarded-for'] || '').split(',')[0].trim(),
+    tarayici: tarayici,
+    sir: process.env.SAYAC_SIRRI || anahtar
+  });
   if (!satir) return bitir(req, res, 204);
 
   try {
@@ -115,3 +139,4 @@ async function handler(req, res) {
 
 module.exports = handler;
 module.exports.satirKur = satirKur;
+module.exports.gunlukDeger = gunlukDeger;
