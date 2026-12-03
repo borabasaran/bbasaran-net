@@ -162,19 +162,11 @@
     "kartlar": [
       {
         "baslik": "Almanca Öğretiminde Kapsayıcı Sınıflar",
-        "metin": "Kapsayıcı Almanca öğretimi üzerine öğretmen eğitimi projesi. Farklı öğrenme ihtiyaçları olan sınıflarda uygulanabilir öğretim tasarımları.",
-        "etiket": "TÜBİTAK 4008",
-        "renk": "yesil",
-        "baglanti": "",
-        "baglantiMetni": ""
-      },
-      {
-        "baslik": "Tübitak 4008 projemize ilişkin web sayfası",
-        "metin": "Almanca Öğretiminde Kapsayıcı Sınıflar etkinliği kapsamında gerçekleştirilen program akışını, eğitim videolarını ve çalışma notlarını içeren websitesi. ",
+        "metin": "Kapsayıcı sınıflarda görev yapan Almanca öğretmenlerine yönelik öğretmen eğitimi projesi. Program akışı, eğitim videoları ve çalışma notları proje sitesinde yer alıyor.",
         "etiket": "TÜBİTAK 4008",
         "renk": "yesil",
         "baglanti": "https://4008.bbasaran.net/",
-        "baglantiMetni": "Buradan..."
+        "baglantiMetni": "Proje sitesi"
       },
       {
         "baslik": "Almanca Yazma Puanlama Platformu",
