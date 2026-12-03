@@ -12,7 +12,7 @@
         "cizim": "tez",
         "deney": "",
         "vitrin": "",
-        "durum": "",
+        "durum": "yeniden",
         "aciklama": "Almanca Öğretmenliği Programında 1987'den bu yana hazırlanan yüksek lisans ve doktora tezleri, danışmanlıklar ve istatistikler. Ders, danışman ve tez konusu seçerken Anabilim Dalının birikimini tek bakışta gösterir."
       },
       {
@@ -62,6 +62,54 @@
         "vitrin": "",
         "durum": "",
         "aciklama": "Lisansüstü öğrencilerin araştırma konusunu aşama aşama netleştirmesine yardım eden sihirbaz."
+      },
+      {
+        "etiket": "BiblioLab TR",
+        "baslik": "Yapay zekâ destekli bibliyometrik analiz",
+        "baglanti": "https://bibliolab.bbasaran.net/",
+        "dugme": "Analize başla",
+        "kategori": "arastirma",
+        "cizim": "biblio",
+        "deney": "",
+        "vitrin": "",
+        "durum": "",
+        "aciklama": "TR Dizin, DergiPark ve OpenAlex verileriyle yayın eğilimlerini, temaları, ortak yazarlık ve atıf ağlarını çıkaran bibliyometri ortamı. Bibliyometriyi bilmeyen araştırmacılar için rehberli, uzmanlar için ayrıntılı çalışma modu sunar."
+      },
+      {
+        "etiket": "Editörlü Kitap Sistemi",
+        "baslik": "Editörlü kitap başvuru ve editoryal süreç platformu",
+        "baglanti": "https://kitap.bbasaran.net/",
+        "dugme": "Platformu aç",
+        "kategori": "etkinlik",
+        "cizim": "kitap",
+        "deney": "",
+        "vitrin": "",
+        "durum": "",
+        "aciklama": "Editörlü akademik kitaplar için bölüm başvurularını, biçimsel ön kontrolü, editoryal süreci ve yazışmaları tek yerde yürüten platform. İlk kitabı Deutschdidaktik neu konturiert."
+      },
+      {
+        "etiket": "Anadolu 2027 Kongre Platformu",
+        "baslik": "Germanistik kongresi başvuru ve program yönetimi",
+        "baglanti": "https://gerder.org.tr/index.php/anadolu2027",
+        "dugme": "Kongre sayfası",
+        "kategori": "etkinlik",
+        "cizim": "takvim",
+        "deney": "",
+        "vitrin": "",
+        "durum": "",
+        "aciklama": "Anadolu 2027 Germanistik kongresinde bildiri başvurularını, hakemliği, kabul yazışmalarını, sunum programını ve katılım belgelerini baştan sona yöneten platform."
+      },
+      {
+        "etiket": "Kapsayıcı Sınıflar",
+        "baslik": "TÜBİTAK 4008 · Almanca Öğretiminde Kapsayıcı Sınıflar",
+        "baglanti": "https://4008.bbasaran.net/",
+        "dugme": "Siteyi aç",
+        "kategori": "etkinlik",
+        "cizim": "halka",
+        "deney": "",
+        "vitrin": "",
+        "durum": "",
+        "aciklama": "Kapsayıcı sınıflarda görev yapan Almanca öğretmenleri için düzenlenen eğitim programının akışı, eğitim videoları ve çalışma notları."
       }
     ],
     "kisayollar": [

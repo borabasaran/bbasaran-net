@@ -175,7 +175,7 @@ function dogrula(v) {
           cizim: secim(x.cizim, CIZIMLER, 'tez'),
           deney: secim(x.deney, ['', 'daf', 'arsi2209'], ''),
           vitrin: secim(x.vitrin, ['', 'hayir'], ''),
-          durum: secim(x.durum, ['', 'yapim'], ''),
+          durum: secim(x.durum, ['', 'yapim', 'yeniden'], ''),
           aciklama: metin(x.aciklama, 'Araç açıklaması', 600)
         };
       }),

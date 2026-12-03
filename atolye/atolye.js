@@ -139,7 +139,8 @@
         kategori: KATEGORI[x.kategori] ? x.kategori : 'ogrenci',
         cizim: x.cizim || 'tez',
         deney: x.deney || '',
-        yapim: x.durum === 'yapim'
+        yapim: x.durum === 'yapim',
+        kapali: x.durum === 'yeniden'
       };
     });
   }
@@ -162,9 +163,10 @@
 
   /* ---------- parçalar ---------- */
   function noktali(a) {
-    return el('span', { class: 'at-durum' }, [
-      el('span', { class: 'at-nokta' + (a.yapim ? ' yapim' : ''), 'aria-hidden': 'true' }),
-      (a.yapim ? 'Yapım aşamasında · ' : '') + alanAdi(a.baglanti)
+    /* Yeniden yapılandırılan araçta adres gösterilmez: araç tanıtılır ama siteye yönlendirilmez. */
+    return el('span', { class: 'at-durum' + (a.kapali ? ' kapali' : '') }, [
+      el('span', { class: 'at-nokta' + (a.kapali ? ' kapali' : a.yapim ? ' yapim' : ''), 'aria-hidden': 'true' }),
+      a.kapali ? 'Yeniden yapılandırılıyor · erişim geçici olarak durduruldu' : (a.yapim ? 'Yapım aşamasında · ' : '') + alanAdi(a.baglanti)
     ]);
   }
 
@@ -181,6 +183,7 @@
   }
 
   function gitDugmesi(a, dolu) {
+    if (a.kapali) return null;
     return el('a', {
       class: 'at-dugme' + (dolu ? ' dolu' : ''), href: a.baglanti,
       onclick: function () { olay('tiklama', ('Atölye: ' + a.ad).slice(0, 60)); }
@@ -189,9 +192,9 @@
 
   function kart(a, i, onTik) {
     return el('button', { type: 'button', class: 'at-kart', 'data-i': i, 'aria-label': a.ad, onclick: onTik }, [
-      cizim(a.cizim, a.kategori, !a.yapim),
+      cizim(a.cizim, a.kategori, !a.yapim && !a.kapali),
       el('span', { class: 'at-kart-ad' }, [el('b', { text: a.ad }), el('i', { text: a.no })]),
-      el('span', { class: 'at-kart-alt', text: KATEGORI[a.kategori] + (a.yapim ? ' · yapım aşamasında' : '') })
+      el('span', { class: 'at-kart-alt', text: KATEGORI[a.kategori] + (a.kapali ? ' · yeniden yapılandırılıyor' : a.yapim ? ' · yapım aşamasında' : '') })
     ]);
   }
 
@@ -371,8 +374,8 @@
       satirlar.forEach(function (s) { panel.appendChild(el('div', { text: s })); });
     }
     var kunyeSatirlari = [
-      'adres: ' + alanAdi(a.baglanti),
-      'kategori: ' + KATEGORI[a.kategori] + '   durum: ' + (a.yapim ? 'Yapım aşamasında' : 'Aktif')
+      'adres: ' + (a.kapali ? 'erişim geçici olarak durduruldu' : alanAdi(a.baglanti)),
+      'kategori: ' + KATEGORI[a.kategori] + '   durum: ' + (a.kapali ? 'Yeniden yapılandırılıyor' : a.yapim ? 'Yapım aşamasında' : 'Aktif')
     ];
 
     if (d) {
@@ -392,7 +395,7 @@
       yan.appendChild(el('label', { class: 'at-kontrol' }, [el('span', {}, [d.kontrol.ad, gosterge]), surgu]));
     } else {
       deneyKutusu.appendChild(el('span', { class: 'at-deney-et', text: 'Tanıtım' }));
-      deneyKutusu.appendChild(cizim(a.cizim, '', !a.yapim));
+      deneyKutusu.appendChild(cizim(a.cizim, '', !a.yapim && !a.kapali));
       yan.appendChild(el('h2', { text: a.ad }));
       panelYaz(kunyeSatirlari, false);
     }
@@ -400,7 +403,7 @@
     yan.appendChild(noktali(a));
     var ilgi = ilgiCubugu(a);
     if (ilgi) yan.appendChild(ilgi);
-    yan.appendChild(el('div', { class: 'at-dugmeler' }, [gitDugmesi(a, true)]));
+    if (!a.kapali) yan.appendChild(el('div', { class: 'at-dugmeler' }, [gitDugmesi(a, true)]));
 
     sahne.appendChild(el('div', { class: 'at-yakin' }, [
       el('div', { class: 'at-yakin-ust' }, [

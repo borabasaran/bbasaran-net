@@ -230,3 +230,14 @@ test('doğrulama: kısayollar yalnızca ad ve güvenli bağlantıyla kalır, esk
   delete v.site.kapak.kisayollar;
   assert.deepEqual(panel.dogrula(v).site.kapak.kisayollar, []);
 });
+
+test('doğrulama: yeniden yapılandırılan araç durumunu ve bağlantısını korur', () => {
+  const v = {
+    site: JSON.parse(oku('data/site.json')), yayinlar: JSON.parse(oku('data/yayinlar.json')),
+    guncel: JSON.parse(oku('data/guncel.json')), aday: ADAY
+  };
+  v.site.kapak.araclar = [{ etiket: 'Kapalı', baslik: 'Kapalı araç', baglanti: 'https://a.bbasaran.net', dugme: 'Aç', durum: 'yeniden' }];
+  const t = panel.dogrula(v).site.kapak.araclar;
+  assert.equal(t[0].durum, 'yeniden');
+  assert.equal(t[0].baglanti, 'https://a.bbasaran.net');
+});

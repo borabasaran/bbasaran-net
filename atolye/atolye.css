@@ -100,6 +100,9 @@
 .at-nokta::before{animation:atNabiz 2.2s ease-out infinite}
 .at-nokta.yapim::before{display:none}
 .at-nokta.yapim::after{background:transparent;border:1.5px dashed var(--muted)}
+.at-durum.kapali{word-break:normal}
+.at-nokta.kapali::before{display:none}
+.at-nokta.kapali::after{background:var(--muted);opacity:.55}
 .at-dugmeler{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
 .at-dugme{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;
