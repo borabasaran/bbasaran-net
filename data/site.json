@@ -28,18 +28,6 @@
         "aciklama": "Almanca alanındaki akademik kadro ilanlarını düzenli olarak tarar ve tek bir listede toplar."
       },
       {
-        "etiket": "DaF Konuşma Asistanı",
-        "baslik": "Almanca konuşma pratiği · B2",
-        "baglanti": "https://daf-asistan.bbasaran.net",
-        "dugme": "Asistanı aç",
-        "kategori": "ogrenci",
-        "cizim": "daf",
-        "deney": "daf",
-        "vitrin": "",
-        "durum": "",
-        "aciklama": "B2 düzeyinde Almanca konuşma pratiği için yapay zekâ destekli bir muhatap. Öğretmen adayları gündelik konularda konuşur, dil düzeyine uygun sorular ve geri bildirim alır."
-      },
-      {
         "etiket": "ArSİ 2209 Tübitak Proje Geliştirme",
         "baslik": "Almanca Öğretmenliği Programı Öğrencilerinin Tübitak 2209 Proje Fikri geliştirme ortamı",
         "baglanti": "https://arsi2209.bbasaran.net",
@@ -76,18 +64,6 @@
         "aciklama": "TR Dizin, DergiPark ve OpenAlex verileriyle yayın eğilimlerini, temaları, ortak yazarlık ve atıf ağlarını çıkaran bibliyometri ortamı. Bibliyometriyi bilmeyen araştırmacılar için rehberli, uzmanlar için ayrıntılı çalışma modu sunar."
       },
       {
-        "etiket": "Editörlü Kitap Sistemi",
-        "baslik": "Editörlü kitap başvuru ve editoryal süreç platformu",
-        "baglanti": "https://kitap.bbasaran.net/",
-        "dugme": "Platformu aç",
-        "kategori": "etkinlik",
-        "cizim": "kitap",
-        "deney": "",
-        "vitrin": "",
-        "durum": "",
-        "aciklama": "Editörlü akademik kitaplar için bölüm başvurularını, biçimsel ön kontrolü, editoryal süreci ve yazışmaları tek yerde yürüten platform. İlk kitabı Deutschdidaktik neu konturiert."
-      },
-      {
         "etiket": "Anadolu 2027 Kongre Platformu",
         "baslik": "Germanistik kongresi başvuru ve program yönetimi",
         "baglanti": "https://gerder.org.tr/index.php/anadolu2027",
@@ -98,18 +74,6 @@
         "vitrin": "",
         "durum": "",
         "aciklama": "Anadolu 2027 Germanistik kongresinde bildiri başvurularını, hakemliği, kabul yazışmalarını, sunum programını ve katılım belgelerini baştan sona yöneten platform."
-      },
-      {
-        "etiket": "Kapsayıcı Sınıflar",
-        "baslik": "TÜBİTAK 4008 · Almanca Öğretiminde Kapsayıcı Sınıflar",
-        "baglanti": "https://4008.bbasaran.net/",
-        "dugme": "Siteyi aç",
-        "kategori": "etkinlik",
-        "cizim": "halka",
-        "deney": "",
-        "vitrin": "",
-        "durum": "",
-        "aciklama": "Kapsayıcı sınıflarda görev yapan Almanca öğretmenleri için düzenlenen eğitim programının akışı, eğitim videoları ve çalışma notları."
       }
     ],
     "kisayollar": [
@@ -251,14 +215,6 @@
         "renk": "sari",
         "baglanti": "https://kitap.bbasaran.net/",
         "baglantiMetni": "Buradan"
-      },
-      {
-        "baslik": "",
-        "metin": "",
-        "etiket": "",
-        "renk": "yesil",
-        "baglanti": "",
-        "baglantiMetni": ""
       }
     ]
   },
