@@ -83,7 +83,7 @@ function satirKur(b, origin, ulke, istek) {
     ziyaretci: site.cerezsiz ? gunlukDeger(istek.ip, istek.tarayici, istek.sir, istek.simdi) : kimlik(b.ziyaretci),
     oturum: site.cerezsiz ? null : kimlik(b.oturum),
     cihaz: !site.cerezsiz && CIHAZLAR.indexOf(b.cihaz) >= 0 ? b.cihaz : null,
-    ulke: typeof ulke === 'string' && /^[A-Z]{2}$/.test(ulke) ? ulke : null
+    ulke: !site.ulkesiz && typeof ulke === 'string' && /^[A-Z]{2}$/.test(ulke) ? ulke : null
   };
 }
 
