@@ -18,6 +18,7 @@ Statik site, derleme adımı yok:
 - `api/olay.js` — ziyaret istatistiklerini yazan sunucu işlevi
 - `atolye/` — Atölye sayfası (`bbasaran.net/atolye/`): araçların akış, yakından ve ızgara görünümleri
 - `api/atolye.js` — Atölye'deki ilgi çubukları için son yedi günün araç tıklama toplamları
+- `api/bibliolab.js` — BiblioLab'ın (`bibliolab.bbasaran.net`) kullanım olaylarını yazan sunucu işlevi
 - `scripts/guncelle.mjs` — aylık güncelleyici
 - `scripts/uret.mjs` — sayfayı verilerden elle yeniden üretir
 - `robots.txt`, `sitemap.xml` — arama motorları için; panel ve API dizine alınmaz
@@ -89,6 +90,38 @@ Sayfa, Supabase'deki `bb_olaylar` tablosuna dört tür olay yazar: `ziyaret`, `b
 - `api/olay.js` olayları yazar; panel özetleri Supabase'deki `bb_ozet(p_gun)` fonksiyonundan tek çağrıda okur. Ham satırlar panele gitmez.
 
 Gereken Vercel ortam değişkenleri: `SUPABASE_URL` ve `SUPABASE_ANAHTAR` (Supabase gizli anahtarı). Bunlar tanımlı değilse sayaç sessizce devre dışı kalır, site normal çalışır.
+
+## BiblioLab istatistikleri
+
+BiblioLab (`bibliolab.bbasaran.net`, ayrı depo `bibliolab-tr`) olaylarını `api/bibliolab.js` üzerinden Supabase'deki `bl_olaylar` tablosuna yazar. Panelin **İstatistik > BiblioLab** sekmesi kişi, tekrar gelen kişi, analiz, işlenen kayıt, veri kaynağı ve yapay zekâ isteklerini gösterir (`api/panel.js`, `eylem: 'bibliolab'`).
+
+- Olay türleri: `ziyaret`, `analiz`, `yz`. Alanlar: `sayfa` (rehberli/uzman), `kaynak`, `alt`, `kayit`, `basari`, `ziyaretci`, `oturum`, `cihaz`, `ulke`.
+- `ziyaretci`, BiblioLab'ın `bl_z` çerezindeki rastgele numaradır (1 yıl). bbasaran.net'in kendi sayacı çerezsiz kalır.
+- Uç nokta yalnızca `https://bibliolab.bbasaran.net` ve `https://borabasaran.github.io` kaynaklarından gelen isteği kabul eder. Tablo yoksa ya da ayar eksikse sessizce geçer.
+
+Tablo, aynı Supabase projesinde bir kez şu SQL ile kurulur:
+
+```sql
+create table if not exists public.bl_olaylar (
+  id bigint generated always as identity primary key,
+  olusturuldu timestamptz not null default now(),
+  gun date not null default (now() at time zone 'Europe/Istanbul')::date,
+  tur text not null check (tur in ('ziyaret','analiz','yz')),
+  sayfa text check (sayfa in ('rehberli','uzman')),
+  kaynak text,
+  alt text,
+  kayit integer check (kayit >= 0),
+  basari boolean,
+  ziyaretci text,
+  oturum text,
+  cihaz text,
+  ulke text
+);
+create index if not exists bl_olaylar_gun_idx on public.bl_olaylar (gun);
+alter table public.bl_olaylar enable row level security;
+```
+
+RLS açık ve politika yoktur: yazma ve okuma yalnızca sunucudaki gizli anahtarla olur.
 
 ## İletişim formu
 

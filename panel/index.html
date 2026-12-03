@@ -583,12 +583,14 @@ main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
       istCiz(k);
       if (!istOzet && !istYukleniyor) istYukle();
       if (!gscVeri && !gscYukleniyor) gscYukle();
+      if (!blVeri && !blYukleniyor) blYukle();
     }
   };
 
   /* ---------- istatistik ---------- */
   var istGun = 30, istOzet = null, istYukleniyor = false, istSecili = '';
   var gscVeri = null, gscYukleniyor = false;
+  var blVeri = null, blYukleniyor = false;
   var istSekme = (function () { try { return localStorage.getItem('bb_ist_sekme') || 'ziyaretler'; } catch (x) { return 'ziyaretler'; } })(), istGosterim = {}, istSecim = { bolum: '', kaynak: '', yalnizEylem: true };
   function gosterim(ad) { return istGosterim[ad] || 25; }
   var BOLUM_ADI = { atolye: 'Atölye', hakkinda: 'Hakkımda', arastirma: 'Araştırma', calismalar: 'Çalışmalar', yontem: 'Yöntem', yayinlar: 'Yayınlar', iletisim: 'İletişim' };
@@ -772,8 +774,91 @@ main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
 
   var IST_SEKMELER = [
     ['ziyaretler', 'Ziyaretler'], ['bolumler', 'Açılan bölümler'], ['tiklamalar', 'Tıklamalar'],
-    ['kaynaklar', 'Nereden gelindi'], ['google', 'Google aramaları'], ['diger', 'Diğer']
+    ['kaynaklar', 'Nereden gelindi'], ['google', 'Google aramaları'], ['bibliolab', 'BiblioLab'], ['diger', 'Diğer']
   ];
+
+  /* ---------- BiblioLab ---------- */
+  var sayiBicimi = new Intl.NumberFormat('tr-TR');
+  function sy(n) { return sayiBicimi.format(n || 0); }
+  var BL_SAYFA = { rehberli: 'Rehberli', uzman: 'Uzman' };
+  var BL_ALT = {
+    konu: 'Konu', dergi: 'Dergi', kisi: 'Kişi/kurum', dosya: 'Dosya', openalex: 'OpenAlex sorgusu',
+    'trdizin-json': 'TR Dizin JSON', 'dergipark-oai': 'DergiPark OAI', yorum: 'Rapor yorumu',
+    sohbet: 'Sohbet', tema: 'Tema sınıflandırma', gorev: 'Hazır görev', diger: 'Diğer'
+  };
+  function blAd(sayfa, alt) { return satirDetay([BL_SAYFA[sayfa] || sayfa, BL_ALT[alt] || alt]); }
+
+  function blYukle() {
+    blYukleniyor = true;
+    post({ eylem: 'bibliolab', gun: istGun }).then(function (d) {
+      blYukleniyor = false;
+      blVeri = d.durum === 'hazir' ? d : { durum: d.durum };
+      if (etkin === 'istatistik') sekmeCiz();
+    }).catch(function (e) {
+      blYukleniyor = false;
+      if (e.status === 401) return cikis('Oturum geçersiz, yeniden giriş yapın.');
+      blVeri = { durum: 'hata', hata: e.message };
+      if (etkin === 'istatistik') sekmeCiz();
+    });
+  }
+
+  function blKartlari() {
+    if (!blVeri) return [kart('BiblioLab', [el('p', { class: 'bos-veri', text: blYukleniyor ? 'Yükleniyor…' : 'Veri bekleniyor.' })])];
+    if (blVeri.durum === 'kurulmadi') return [kart('BiblioLab', [el('p', { class: 'aciklama', text: 'Supabase\'de bl_olaylar tablosu henüz oluşturulmamış. Tablo kurulunca BiblioLab\'ın gönderdiği olaylar burada görünür.' })])];
+    if (blVeri.durum === 'hata') return [kart('BiblioLab', [el('p', { class: 'bos-veri', text: 'Okunamadı: ' + blVeri.hata }),
+      el('button', { class: 'btn kucuk', type: 'button', text: 'Yeniden dene', onclick: function () { blVeri = null; sekmeCiz(); blYukle(); } })])];
+
+    var o = blVeri.ozet, t = o.toplam;
+    var sayilar = [
+      ['Kişi', t.kisi], ['Tekrar gelen', t.tekrar_gelen], ['Ziyaret', t.ziyaret],
+      ['Analiz', t.analiz], ['Analiz yapan', t.analiz_yapan], ['İşlenen kayıt', t.kayit],
+      ['YZ isteği', t.yz], ['YZ isteyen', t.yz_isteyen]
+    ].map(function (x) { return el('div', { class: 'sayi' }, [el('b', { text: sy(x[1]) }), el('span', { text: x[0] })]); });
+
+    var gunluk = o.gunluk || [];
+    var enYuksek = gunluk.reduce(function (m, g) { return Math.max(m, g.kisi); }, 0) || 1;
+    var cubuklar = el('div', { class: 'cubuklar' }, gunluk.map(function (g) {
+      var c = el('div', { class: 'cubuk' + (g.kisi ? '' : ' bos'), title: g.gun + ': ' + g.kisi + ' kişi, ' + g.analiz + ' analiz, ' + g.yz + ' YZ isteği' });
+      c.style.height = Math.max(Math.round((g.kisi / enYuksek) * 100), 2) + '%';
+      return c;
+    }));
+    var eksen = el('div', { class: 'eksen' }, [el('span', { text: gunluk.length ? gunluk[0].gun : '' }), el('span', { text: gunluk.length ? gunluk[gunluk.length - 1].gun : '' })]);
+    var kartlar = [kart('BiblioLab özeti', [el('div', { class: 'sayilar' }, sayilar), cubuklar, eksen],
+      'Kişi: farklı tarayıcı sayısı (BiblioLab\'ın bl_z çerezi). Tekrar gelen: aralık içinde en az iki ayrı gün gelen kişi. Analiz: rehberli modda oluşturulan rapor ya da uzman modunda eklenen veri. İşlenen kayıt: analizlere giren yayın kaydı toplamı. Sütunlar günlük kişi sayısıdır; üzerine gelince o günün analiz ve YZ sayısı görünür.')];
+    if (o.kesik) mesaj('BiblioLab kayıtları bu aralıkta çok fazla; yalnızca bir kısmı sayıldı. Daha kısa bir aralık seçin.', 'kotu');
+
+    kartlar.push(kart('Veri kaynakları', [o.kaynaklar.length
+      ? tablo([['Kaynak', '1fr'], ['Analiz', '64px', { sag: 1 }], ['Kişi', '56px', { sag: 1 }], ['Kayıt', '84px', { sag: 1 }], ['Son', '120px', { sag: 1, ikincil: 1 }]],
+        o.kaynaklar.map(function (x) { return [x.ad, sy(x.analiz), sy(x.kisi), sy(x.kayit), kisa(x.son)]; }))
+      : el('p', { class: 'bos-veri', text: 'Bu aralıkta analiz yok.' })],
+      'Dosyayla yapılan analizlerde kaynak, dosyadaki kayıtların biçiminden okunur (TR Dizin, Scopus CSV, BibTeX...). Birden çok biçim varsa + ile birleşir.'));
+
+    if (o.modlar.length) kartlar.push(kart('Analiz türleri', [tablo([['Mod ve tür', '1fr'], ['Analiz', '64px', { sag: 1 }], ['Kişi', '56px', { sag: 1 }], ['Kayıt', '84px', { sag: 1 }]],
+      o.modlar.map(function (x) { return [blAd(x.sayfa, x.alt), sy(x.analiz), sy(x.kisi), sy(x.kayit)]; }))]));
+
+    kartlar.push(kart('Yapay zekâ istekleri', [o.yz.length
+      ? tablo([['Nerede', '1fr'], ['Yol', '120px', { ikincil: 1 }], ['İstek', '60px', { sag: 1 }], ['Hata', '56px', { sag: 1 }], ['Kişi', '56px', { sag: 1 }], ['Son', '120px', { sag: 1, ikincil: 1 }]],
+        o.yz.map(function (x) { return [blAd(x.sayfa, x.alt), x.yol || '', sy(x.istek), sy(x.hata), sy(x.kisi), kisa(x.son)]; }))
+      : el('p', { class: 'bos-veri', text: 'Bu aralıkta yapay zekâ isteği yok.' })],
+      'Yol: kullanıcının kendi Gemini anahtarı mı, BiblioLab ara katmanı mı. Hata: yanıt alınamayan istek (anahtar geçersiz, kota doldu, ağ sorunu).'));
+
+    var liste = o.analizler || [];
+    var n = gosterim('bibliolab');
+    var satirlar = liste.slice(0, n).map(function (a) {
+      var ne = el('span', { class: 'ne', text: satirDetay([blAd(a.sayfa, a.alt), a.kaynak]) });
+      return el('div', { class: 'hareket' }, [
+        el('time', { text: zamanBicimi.format(new Date(a.zaman)), datetime: a.zaman }),
+        ne,
+        el('span', { class: 'ayrinti', text: satirDetay([a.kayit != null ? sy(a.kayit) + ' kayıt' : null, a.kisi ? a.kisi + (a.tekrar ? ' (tekrar gelen)' : '') : null, CIHAZ_ADI[a.cihaz] || a.cihaz, a.ulke]) })
+      ]);
+    });
+    var cocuklar = [satirlar.length ? el('div', { class: 'hareketler' }, satirlar) : el('p', { class: 'bos-veri', text: 'Bu aralıkta analiz yok.' })];
+    var d = dahaFazla('bibliolab', liste.length - n);
+    if (d) cocuklar.push(d);
+    kartlar.push(kart('Son analizler', cocuklar, 'K1, K2...: kişilere ilk görülme sırasıyla verilen takma numaralar; aynı numara aynı tarayıcıdır.'));
+    kartlar.push(kart('Gizlilik', [el('p', { class: 'aciklama', text: 'BiblioLab, tarayıcıyı tanımak için rastgele bir numarayı bl_z çerezinde bir yıl saklar. Sorgu metni, yayın verisi, IP adresi, e-posta ve API anahtarı gönderilmez. İzlenmeme tercihi açık tarayıcılar sayılmaz.' })]));
+    return kartlar;
+  }
 
   var istCizimleri = {
     ziyaretler: function () {
@@ -826,6 +911,7 @@ main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
         'Ort. bölüm: o kaynaktan gelenlerin bir ziyarette ortalama kaç bölüm açtığı. Tıklayan: bir araca ya da bağlantıya tıklayan ziyaret sayısı. "Doğrudan giriş" adres yazarak, yer iminden ya da kaynağını gizleyen bir uygulamadan (WhatsApp, e-posta gibi) gelindiğini gösterir.'), paylasimKarti()];
     },
     google: function () { return [gscKarti()]; },
+    bibliolab: function () { return blKartlari(); },
     diger: function () {
       return [
         istListe('Ülkeler', istOzet.ulkeler),
@@ -868,7 +954,7 @@ main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
 
   function istCiz(k) {
     var sure = el('div', { class: 'sure' }, [7, 30, 90, 365].map(function (g) {
-      var b = el('button', { type: 'button', text: g === 365 ? 'Son 1 yıl' : ('Son ' + g + ' gün'), onclick: function () { istGun = g; istOzet = null; gscVeri = null; istGosterim = {}; sekmeCiz(); istYukle(); gscYukle(); } });
+      var b = el('button', { type: 'button', text: g === 365 ? 'Son 1 yıl' : ('Son ' + g + ' gün'), onclick: function () { istGun = g; istOzet = null; gscVeri = null; blVeri = null; istGosterim = {}; sekmeCiz(); istYukle(); gscYukle(); blYukle(); } });
       if (g === istGun) b.className = 'aktif';
       return b;
     }));
@@ -911,7 +997,8 @@ main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
       bolumler: (istOzet.bolumListesi || []).length,
       tiklamalar: (istOzet.tiklamaOzeti || []).reduce(function (m, x) { return m + x.n; }, 0),
       kaynaklar: (istOzet.kaynakOzeti || []).length,
-      google: gscVeri && gscVeri.durum === 'hazir' ? gscVeri.toplam.tiklama : null
+      google: gscVeri && gscVeri.durum === 'hazir' ? gscVeri.toplam.tiklama : null,
+      bibliolab: blVeri && blVeri.durum === 'hazir' ? blVeri.ozet.toplam.analiz : null
     };
     k.appendChild(el('nav', { class: 'ist-sekmeler' }, IST_SEKMELER.map(function (sk) {
       var b = el('button', { type: 'button', onclick: function () { istSekme = sk[0]; try { localStorage.setItem('bb_ist_sekme', sk[0]); } catch (x) {} sekmeCiz(); } }, [sk[1]]);

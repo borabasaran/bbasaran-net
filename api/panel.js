@@ -499,6 +499,137 @@ async function istatistik(res, b) {
   return yanit(res, 200, { ok: true, ozet: veri });
 }
 
+/* ---------- BiblioLab istatistiği ---------- */
+// bl_olaylar tablosu (api/bibliolab.js yazar). 'ziyaretci' BiblioLab'ın bl_z çerezindeki
+// rastgele numaradır; aynı tarayıcının farklı günlerdeki gelişlerini birleştirir.
+var BL_SINIRI = 20000;
+var BL_LISTE = 300;
+
+async function blOku(url, anahtar, bas) {
+  var tum = [];
+  var parca = 1000;
+  for (var atla = 0; atla < BL_SINIRI; atla += parca) {
+    var r = await supabaseIstek(url, anahtar, '/rest/v1/bl_olaylar?select=olusturuldu,gun,tur,sayfa,kaynak,alt,kayit,basari,ziyaretci,oturum,cihaz,ulke' +
+      '&gun=gte.' + bas + '&order=olusturuldu.asc,id.asc&limit=' + parca + '&offset=' + atla);
+    if (r.status === 404) { var e = new Error('bl_olaylar tablosu yok'); e.kurulmadi = true; throw e; }
+    if (!r.ok) {
+      var j = await r.json().catch(function () { return {}; });
+      var h = new Error('BiblioLab olayları okunamadı (' + (j.message || ('HTTP ' + r.status)) + ')');
+      if (j.code === 'PGRST205' || j.code === '42P01') h.kurulmadi = true;
+      throw h;
+    }
+    var p = await r.json();
+    if (!Array.isArray(p)) break;
+    tum = tum.concat(p);
+    if (p.length < parca) return { olaylar: tum, kesik: false };
+  }
+  return { olaylar: tum, kesik: true };
+}
+
+// Olaylardan panelin BiblioLab sekmesindeki özetleri çıkarır. Olaylar eskiden yeniye gelir.
+function biblioDerle(olaylar, bas, gun) {
+  olaylar = olaylar || [];
+  function kisi(o) { return o.ziyaretci || (o.oturum ? 'o:' + o.oturum : null); }
+
+  var kisiler = {}, analizKisi = {}, yzKisi = {}, kisiGunleri = {}, ilkGorulme = {};
+  var t = { ziyaret: 0, analiz: 0, kayit: 0, yz: 0, yzHata: 0 };
+  var gunMap = {};
+  for (var i = 0; i < gun; i++) {
+    var d = new Date(bas + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + i);
+    var g = d.toISOString().slice(0, 10);
+    gunMap[g] = { gun: g, ziyaret: 0, analiz: 0, yz: 0, kisiler: {} };
+  }
+  var kaynakMap = {}, modMap = {}, yzMap = {};
+  var analizler = [];
+
+  olaylar.forEach(function (o) {
+    var k = kisi(o);
+    var gn = o.gun || String(o.olusturuldu || '').slice(0, 10);
+    var gs = gunMap[gn];
+    if (k) {
+      kisiler[k] = 1;
+      (kisiGunleri[k] = kisiGunleri[k] || {})[gn] = 1;
+      if (!(k in ilkGorulme)) ilkGorulme[k] = o.olusturuldu;
+      if (gs) gs.kisiler[k] = 1;
+    }
+    if (o.tur === 'ziyaret') { t.ziyaret += 1; if (gs) gs.ziyaret += 1; return; }
+    if (o.tur === 'analiz') {
+      t.analiz += 1; t.kayit += o.kayit || 0;
+      if (gs) gs.analiz += 1;
+      if (k) analizKisi[k] = 1;
+      var kad = o.kaynak || 'Bilinmiyor';
+      var x = kaynakMap[kad] = kaynakMap[kad] || { ad: kad, analiz: 0, kayit: 0, kisiler: {}, son: o.olusturuldu };
+      x.analiz += 1; x.kayit += o.kayit || 0; if (k) x.kisiler[k] = 1; x.son = o.olusturuldu;
+      var mad = (o.sayfa || '?') + '|' + (o.alt || '');
+      var m = modMap[mad] = modMap[mad] || { sayfa: o.sayfa || null, alt: o.alt || null, analiz: 0, kayit: 0, kisiler: {} };
+      m.analiz += 1; m.kayit += o.kayit || 0; if (k) m.kisiler[k] = 1;
+      analizler.push({ zaman: o.olusturuldu, sayfa: o.sayfa || null, alt: o.alt || null, kaynak: o.kaynak || null,
+        kayit: o.kayit, cihaz: o.cihaz || null, ulke: o.ulke || null, kisi: k });
+      return;
+    }
+    if (o.tur === 'yz') {
+      t.yz += 1; if (o.basari === false) t.yzHata += 1;
+      if (gs) gs.yz += 1;
+      if (k) yzKisi[k] = 1;
+      var yad = (o.sayfa || '?') + '|' + (o.alt || '') + '|' + (o.kaynak || '');
+      var y = yzMap[yad] = yzMap[yad] || { sayfa: o.sayfa || null, alt: o.alt || null, yol: o.kaynak || null, istek: 0, hata: 0, kisiler: {}, son: o.olusturuldu };
+      y.istek += 1; if (o.basari === false) y.hata += 1; if (k) y.kisiler[k] = 1; y.son = o.olusturuldu;
+    }
+  });
+
+  // Kişilere kısa ve sabit takma numaralar: ilk görülme sırasına göre K1, K2...
+  var takma = {};
+  Object.keys(ilkGorulme).sort(function (a, b) { return ilkGorulme[a] < ilkGorulme[b] ? -1 : ilkGorulme[a] > ilkGorulme[b] ? 1 : 0; })
+    .forEach(function (k, n) { takma[k] = 'K' + (n + 1); });
+  var tekrar = Object.keys(kisiGunleri).filter(function (k) { return Object.keys(kisiGunleri[k]).length > 1; });
+  var tekrarMap = {}; tekrar.forEach(function (k) { tekrarMap[k] = 1; });
+
+  function kisiSay(o) { return Object.keys(o.kisiler).length; }
+  return {
+    toplam: {
+      kisi: Object.keys(kisiler).length, tekrar_gelen: tekrar.length,
+      ziyaret: t.ziyaret, analiz: t.analiz, analiz_yapan: Object.keys(analizKisi).length,
+      kayit: t.kayit, yz: t.yz, yz_hata: t.yzHata, yz_isteyen: Object.keys(yzKisi).length
+    },
+    gunluk: Object.keys(gunMap).sort().map(function (g) {
+      var x = gunMap[g]; return { gun: g, ziyaret: x.ziyaret, analiz: x.analiz, yz: x.yz, kisi: kisiSay(x) };
+    }),
+    kaynaklar: Object.keys(kaynakMap).map(function (a) {
+      var x = kaynakMap[a]; return { ad: x.ad, analiz: x.analiz, kisi: kisiSay(x), kayit: x.kayit, son: x.son };
+    }).sort(function (a, b) { return b.analiz - a.analiz || b.kayit - a.kayit; }),
+    modlar: Object.keys(modMap).map(function (a) {
+      var x = modMap[a]; return { sayfa: x.sayfa, alt: x.alt, analiz: x.analiz, kisi: kisiSay(x), kayit: x.kayit };
+    }).sort(function (a, b) { return b.analiz - a.analiz; }),
+    yz: Object.keys(yzMap).map(function (a) {
+      var x = yzMap[a]; return { sayfa: x.sayfa, alt: x.alt, yol: x.yol, istek: x.istek, hata: x.hata, kisi: kisiSay(x), son: x.son };
+    }).sort(function (a, b) { return b.istek - a.istek; }),
+    analizler: analizler.reverse().slice(0, BL_LISTE).map(function (a) {
+      var k = a.kisi; delete a.kisi;
+      a.kisi = k ? takma[k] : null;
+      a.tekrar = !!(k && tekrarMap[k]);
+      return a;
+    })
+  };
+}
+
+async function bibliolab(res, b) {
+  var url = process.env.SUPABASE_URL || '';
+  var anahtar = process.env.SUPABASE_ANAHTAR || '';
+  if (!url || !anahtar) return hata(res, 500, 'Sunucuda SUPABASE_URL ve SUPABASE_ANAHTAR tanımlı değil.');
+  var gun = Math.min(Math.max(parseInt(b.gun, 10) || 30, 1), 365);
+  var bas = baslangicGunu(gun);
+  try {
+    var o = await blOku(url, anahtar, bas);
+    var veri = biblioDerle(o.olaylar, bas, gun);
+    veri.kesik = o.kesik;
+    return yanit(res, 200, { ok: true, durum: 'hazir', ozet: veri });
+  } catch (e) {
+    if (e.kurulmadi) return yanit(res, 200, { ok: true, durum: 'kurulmadi' });
+    return hata(res, 502, e.message);
+  }
+}
+
 /* ---------- Google arama verileri (Search Console) ---------- */
 // GSC_ANAHTAR: Google Cloud hizmet hesabının JSON anahtarı (Vercel ortam değişkeni).
 // Hizmet hesabı Search Console'da bbasaran.net alan adı mülküne "Kısıtlanmış" kullanıcı
@@ -654,6 +785,7 @@ module.exports = async function handler(req, res) {
     if (b.eylem === 'giris') return yanit(res, 200, { ok: true });
     if (b.eylem === 'istatistik') return await istatistik(res, b);
     if (b.eylem === 'arama') return await arama(res, b);
+    if (b.eylem === 'bibliolab') return await bibliolab(res, b);
     if (!ayar.token) return hata(res, 500, 'Sunucuda GITHUB_TOKEN tanımlı değil.');
     if (b.eylem === 'oku') return await oku(res, ayar);
     if (b.eylem === 'kaydet') return await kaydet(res, ayar, b);
@@ -672,3 +804,4 @@ module.exports.baslangicGunu = baslangicGunu;
 module.exports.arama = arama;
 module.exports._gscSifirla = function () { gscBelirteci = { deger: '', bitis: 0 }; };
 module.exports.istatistikDerle = istatistikDerle;
+module.exports.biblioDerle = biblioDerle;
