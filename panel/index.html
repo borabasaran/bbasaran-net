@@ -383,6 +383,8 @@ main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
   }
 
   /* ---------- sekmeler ---------- */
+  var CIZIM_SECENEKLERI = [['tez', 'Çubuklar (veri, arşiv)'], ['arsi', 'Ses dalgası (sesli)'], ['daf', 'Yazışma (konuşma)'], ['yontem', 'Düğümler (yöntem, aşama)'], ['biblio', 'Nokta bulutu (ağ)'], ['ilan', 'Radar (takip)'], ['takvim', 'Takvim (etkinlik)'], ['kitap', 'Kitaplar (yayın)'], ['halka', 'Halka (kapsayıcılık)']];
+  var DENEY_SECENEKLERI = [['', 'Yok (tanıtım gösterilir)'], ['daf', 'Konuşma: düzeye göre örnek diyalog'], ['arsi2209', 'Sokratik akış: adım adım örnek sorular']];
   var cizimler = {
     atolye: function (k) {
       var s = veri.site.kapak;
@@ -401,10 +403,10 @@ main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
           ic.appendChild(alan('Atölye açıklaması', x, 'aciklama', { cok: true, satir: 3, ipucu: 'Atölye sayfasında künyede ve tanıtımda görünen bir iki cümle. Boş bırakılırsa başlık kullanılır.' }));
           ic.appendChild(alan('Kategori', x, 'kategori', { secenekler: [['ogrenci', 'Öğrenciler için'], ['arastirma', 'Araştırma'], ['etkinlik', 'Etkinlik ve yayın']] }));
           ic.appendChild(el('div', { class: 'iki' }, [
-            alan('Çizim', x, 'cizim', { secenekler: [['tez', 'Çubuklar (veri, arşiv)'], ['arsi', 'Ses dalgası (sesli)'], ['daf', 'Yazışma (konuşma)'], ['yontem', 'Düğümler (yöntem, aşama)'], ['biblio', 'Nokta bulutu (ağ)'], ['ilan', 'Radar (takip)'], ['takvim', 'Takvim (etkinlik)'], ['kitap', 'Kitaplar (yayın)'], ['halka', 'Halka (kapsayıcılık)']], ipucu: 'Atölyede kartın üstündeki küçük hareketli çizim.' }),
+            alan('Çizim', x, 'cizim', { secenekler: CIZIM_SECENEKLERI, ipucu: 'Atölyede kartın üstündeki küçük hareketli çizim.' }),
             alan('Durum', x, 'durum', { secenekler: [['', 'Aktif'], ['yapim', 'Yapım aşamasında'], ['yeniden', 'Yeniden yapılandırılıyor (bağlantı gizlenir)']] })
           ]));
-          ic.appendChild(alan('Atölye deneyi', x, 'deney', { secenekler: [['', 'Yok (tanıtım gösterilir)'], ['daf', 'Konuşma: düzeye göre örnek diyalog'], ['arsi2209', 'Sokratik akış: adım adım örnek sorular']], ipucu: 'Deney, aracın nasıl çalıştığını örnekle gösteren küçük bir etkileşimdir.' }));
+          ic.appendChild(alan('Atölye deneyi', x, 'deney', { secenekler: DENEY_SECENEKLERI, ipucu: 'Deney, aracın nasıl çalıştığını örnekle gösteren küçük bir etkileşimdir.' }));
         }
       })], 'Ana sayfadaki Atölye bölümünde ve bbasaran.net/atolye/ sayfasında görünen araçlar; sayı sınırı yoktur, sıra buradaki sıradır. Kapakta araçlar tek tek görünmez: ölçerin yanındaki tek Atölye kutusu araç sayısını ve adlarını kendiliğinden gösterir, araçların sözcükleri de kapaktaki sözcük alanına katılır. Okunabilirlik ölçer ve Retro Artikel Avcısı sabittir, listede görünmez. Bağlantısı boş bırakılan araç hiçbir yerde gösterilmez.'));
     },
@@ -472,7 +474,7 @@ main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
         alan('Başlık', s, 'baslik'),
         listeDuzenle(s.kartlar, {
           ad: function (c) { return c.baslik || 'Başlıksız'; }, ekle: 'Kart ekle',
-          yeni: function () { return { baslik: '', metin: '', etiket: '', renk: 'yesil', baglanti: '', baglantiMetni: '' }; },
+          yeni: function () { return { baslik: '', metin: '', etiket: '', renk: 'yesil', baglanti: '', baglantiMetni: '', kategori: 'diger', cizim: 'tez', deney: '' }; },
           ciz: function (c, ic, ad) {
             ic.appendChild(alan('Başlık', c, 'baslik', { degisince: ad }));
             ic.appendChild(alan('Açıklama', c, 'metin', { cok: true }));
@@ -484,9 +486,14 @@ main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
               alan('Bağlantı (isteğe bağlı)', c, 'baglanti', { yer: 'https://...' }),
               alan('Bağlantı yazısı', c, 'baglantiMetni', { yer: 'Örn. Asistanı aç' })
             ]));
+            ic.appendChild(el('div', { class: 'iki' }, [
+              alan('Destek türü', c, 'kategori', { secenekler: [['tubitak', 'TÜBİTAK'], ['bap', 'BAP'], ['diger', 'Diğer projeler']], ipucu: 'Sitedeki sekmeler buna göre ayrılır.' }),
+              alan('Çizim', c, 'cizim', { secenekler: CIZIM_SECENEKLERI, ipucu: 'Kartın üstündeki küçük hareketli çizim.' })
+            ]));
+            ic.appendChild(alan('Deney', c, 'deney', { secenekler: DENEY_SECENEKLERI, ipucu: 'Yakından görünümde aracın nasıl çalıştığını örnekle gösteren küçük etkileşim.' }));
           }
         })
-      ], 'Kartlar sitede yan yana kayan bir şerit olarak görünür; sıra buradaki sıradır.'));
+      ], 'Kartlar sitede Atölye\'deki gibi kart yığını olarak görünür (Akış, Yakından, Izgara); sıra buradaki sıradır. Sarı etiketli kartlar geliştirme aşamasında sayılır.'));
     },
     yontem: function (k) {
       var s = veri.site.yontem;

@@ -166,7 +166,10 @@
         "etiket": "TÜBİTAK 4008",
         "renk": "yesil",
         "baglanti": "https://4008.bbasaran.net/",
-        "baglantiMetni": "Proje sitesi"
+        "baglantiMetni": "Proje sitesi",
+        "kategori": "tubitak",
+        "cizim": "halka",
+        "deney": ""
       },
       {
         "baslik": "Almanca Yazma Puanlama Platformu",
@@ -174,7 +177,10 @@
         "etiket": "TÜBİTAK 3005-B",
         "renk": "yesil",
         "baglanti": "",
-        "baglantiMetni": ""
+        "baglantiMetni": "",
+        "kategori": "tubitak",
+        "cizim": "tez",
+        "deney": ""
       },
       {
         "baslik": "Yabancı Dil Eğitiminde Yapay Zekâ",
@@ -182,7 +188,10 @@
         "etiket": "BAP",
         "renk": "yesil",
         "baglanti": "",
-        "baglantiMetni": ""
+        "baglantiMetni": "",
+        "kategori": "bap",
+        "cizim": "yontem",
+        "deney": ""
       },
       {
         "baslik": "DaF Konuşma Asistanı",
@@ -190,7 +199,10 @@
         "etiket": "Kullanımda",
         "renk": "yesil",
         "baglanti": "https://daf-asistan.bbasaran.net",
-        "baglantiMetni": "Asistanı aç"
+        "baglantiMetni": "Asistanı aç",
+        "kategori": "diger",
+        "cizim": "daf",
+        "deney": "daf"
       },
       {
         "baslik": "Okunabilirlik Derlemi",
@@ -198,7 +210,10 @@
         "etiket": "Geliştirme",
         "renk": "sari",
         "baglanti": "",
-        "baglantiMetni": ""
+        "baglantiMetni": "",
+        "kategori": "diger",
+        "cizim": "biblio",
+        "deney": ""
       },
       {
         "baslik": "Editörlü Kitap Sistemi",
@@ -206,7 +221,10 @@
         "etiket": "Geliştirme",
         "renk": "sari",
         "baglanti": "https://kitap.bbasaran.net/",
-        "baglantiMetni": "Buradan"
+        "baglantiMetni": "Buradan",
+        "kategori": "diger",
+        "cizim": "kitap",
+        "deney": ""
       }
     ]
   },

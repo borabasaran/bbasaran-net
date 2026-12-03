@@ -221,7 +221,11 @@ function dogrula(v) {
           etiket: metin(x.etiket, 'Kart etiketi', 60),
           renk: x.renk === 'sari' ? 'sari' : 'yesil',
           baglanti: bag,
-          baglantiMetni: metin(x.baglantiMetni, 'Bağlantı metni', 60)
+          baglantiMetni: metin(x.baglantiMetni, 'Bağlantı metni', 60),
+          // Atölye'yle aynı kart yığını: destek türü, çizim ve isteğe bağlı deney
+          kategori: secim(x.kategori, ['tubitak', 'bap', 'diger'], 'diger'),
+          cizim: secim(x.cizim, CIZIMLER, 'tez'),
+          deney: secim(x.deney, ['', 'daf', 'arsi2209'], '')
         };
       })
     },

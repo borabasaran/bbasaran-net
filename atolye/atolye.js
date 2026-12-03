@@ -1,32 +1,22 @@
-/* bbasaran.net Atölye
-   Araçlar, ana sayfadaki kutularla aynı kayıttan (data/site.json, kapak.araclar)
-   okunur; panelden yapılan her değişiklik burada da görünür.
+/* bbasaran.net Atölye ve Çalışmalar
+   Aynı kart yığını iki bölümde çalışır:
+   - Atölye: araçlar (data/site.json, kapak.araclar); ana sayfada ve /atolye/ sayfasında
+   - Çalışmalar: projeler ve sistemler (data/site.json, calismalar.kartlar); ana sayfada
+   Panelden yapılan her değişiklik ikisinde de görünür.
    Görünümler: Akış (perspektifte kart yığını, telefonda kaydırmalı şerit),
-   Yakından (tek araç: deney ya da tanıtım), Izgara (hepsi bir arada).
+   Yakından (tek kart: deney ya da tanıtım), Izgara (hepsi bir arada).
    Bir araca doğrudan bağlantı: /atolye/#tez-atlasi */
 (function () {
   'use strict';
 
   var kok = document.documentElement;
-  var sahne = document.getElementById('atSahne');
-  var araKutusu = document.getElementById('atAra');
   var azHareket = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var dar = window.matchMedia('(max-width: 860px)');
   var dokunmatik = window.matchMedia('(hover: none)');
-  /* bbasaran.net/atolye/ kendi sayfası mı, yoksa ana sayfadaki Atölye bölümü mü */
+  /* bbasaran.net/atolye/ kendi sayfası mı, yoksa ana sayfadaki bölümler mi */
   var bagimsiz = document.body.classList.contains('at-govde');
 
-  var KATEGORI = { ogrenci: 'Öğrenciler için', arastirma: 'Araştırma', etkinlik: 'Etkinlik ve yayın' };
-  var MANSET = {
-    hepsi: ['Araştırmanın altyapısı', null],
-    ogrenci: ['Öğrenciler için', 'Sor, konuş, dene.'],
-    arastirma: ['Araştırma', 'Veriyi konuştur.'],
-    etkinlik: ['Etkinlik ve yayın', 'Kongreden kitaba.']
-  };
-
-  var durum = { araclar: [], gorunum: 'akis', kategori: 'hepsi', ara: '', sira: 0, ilgi: null, deney: {} };
-
-  /* ---------- yardımcılar ---------- */
+  /* ---------- yardımcılar (iki bölümde ortak) ---------- */
   function el(ad, nit, cocuklar) {
     var e = document.createElement(ad);
     if (nit) Object.keys(nit).forEach(function (k) {
@@ -120,9 +110,21 @@
     return el('div', { class: 'at-cizim ' + kategori, 'aria-hidden': 'true', html: ic });
   }
 
+  /* ---------- bir bölümü kurar ---------- */
+  // ayar.on: öğe kimliklerinin ön eki (at: Atölye, cl: Çalışmalar)
+  function kur(ayar) {
+  var bolum = ayar.kok;
+  var KATEGORI = ayar.kategori;
+  var MANSET = ayar.manset;
+  function bul(ad) { return bolum.querySelector('#' + ayar.on + ad); }
+  function hepsi(secici) { return Array.prototype.slice.call(bolum.querySelectorAll(secici)); }
+  var sahne = bul('Sahne');
+  var araKutusu = bul('Ara');
+  var durum = { araclar: [], gorunum: 'akis', kategori: 'hepsi', ara: '', sira: 0, ilgi: null, deney: {} };
+
   /* ---------- veri ---------- */
   function hazirla(site) {
-    var liste = ((site.kapak || {}).araclar || []).filter(function (x) { return String(x.baglanti || '').trim(); });
+    var liste = ayar.kaynak(site);
     var kullanilan = {};
     return liste.map(function (x, i) {
       var id = kisaAd(x.etiket);
@@ -131,12 +133,13 @@
       return {
         id: id,
         no: iki(i + 1),
-        ad: x.etiket || 'Adsız araç',
+        ad: x.etiket || ayar.adsiz,
         baslik: x.baslik || '',
         aciklama: x.aciklama || x.baslik || '',
-        baglanti: String(x.baglanti).trim(),
+        baglanti: String(x.baglanti || '').trim(),
         dugme: x.dugme || 'Aç',
-        kategori: KATEGORI[x.kategori] ? x.kategori : 'ogrenci',
+        rozet: x.rozet || '',
+        kategori: KATEGORI[x.kategori] ? x.kategori : ayar.varsayilan,
         cizim: x.cizim || 'tez',
         deney: x.deney || '',
         yapim: x.durum === 'yapim',
@@ -155,6 +158,7 @@
   }
 
   function ilgiDizisi(a) {
+    if (!ayar.ilgi) return null;
     var d = durum.ilgi && durum.ilgi.araclar && durum.ilgi.araclar[a.ad];
     if (!d) return null;
     var top = d.reduce(function (t, x) { return t + x; }, 0);
@@ -164,9 +168,13 @@
   /* ---------- parçalar ---------- */
   function noktali(a) {
     /* Yeniden yapılandırılan araçta adres gösterilmez: araç tanıtılır ama siteye yönlendirilmez. */
+    var parca = [];
+    if (a.yapim && !a.rozet) parca.push('Yapım aşamasında');
+    if (a.rozet) parca.push(a.rozet);
+    if (a.baglanti) parca.push(alanAdi(a.baglanti));
     return el('span', { class: 'at-durum' + (a.kapali ? ' kapali' : '') }, [
       el('span', { class: 'at-nokta' + (a.kapali ? ' kapali' : a.yapim ? ' yapim' : ''), 'aria-hidden': 'true' }),
-      a.kapali ? 'Yeniden yapılandırılıyor · erişim geçici olarak durduruldu' : (a.yapim ? 'Yapım aşamasında · ' : '') + alanAdi(a.baglanti)
+      a.kapali ? 'Yeniden yapılandırılıyor · erişim geçici olarak durduruldu' : parca.join(' · ')
     ]);
   }
 
@@ -183,18 +191,21 @@
   }
 
   function gitDugmesi(a, dolu) {
-    if (a.kapali) return null;
+    if (a.kapali || !a.baglanti) return null;
     return el('a', {
       class: 'at-dugme' + (dolu ? ' dolu' : ''), href: a.baglanti,
-      onclick: function () { olay('tiklama', ('Atölye: ' + a.ad).slice(0, 60)); }
+      onclick: function () { olay('tiklama', (ayar.olayOn + a.ad).slice(0, 60)); }
     }, [a.dugme, ' ', el('span', { 'aria-hidden': 'true', text: '→' })]);
   }
 
+  function canli(a) { return !!a.baglanti && !a.yapim && !a.kapali; }
+  function renk(a) { return ayar.renk[a.kategori] || a.kategori; }
+
   function kart(a, i, onTik) {
     return el('button', { type: 'button', class: 'at-kart', 'data-i': i, 'aria-label': a.ad, onclick: onTik }, [
-      cizim(a.cizim, a.kategori, !a.yapim && !a.kapali),
+      cizim(a.cizim, renk(a), canli(a)),
       el('span', { class: 'at-kart-ad' }, [el('b', { text: a.ad }), el('i', { text: a.no })]),
-      el('span', { class: 'at-kart-alt', text: KATEGORI[a.kategori] + (a.kapali ? ' · yeniden yapılandırılıyor' : a.yapim ? ' · yapım aşamasında' : '') })
+      el('span', { class: 'at-kart-alt', text: (a.rozet || KATEGORI[a.kategori]) + (a.kapali ? ' · yeniden yapılandırılıyor' : a.yapim && !a.rozet ? ' · yapım aşamasında' : '') })
     ]);
   }
 
@@ -209,7 +220,7 @@
     var m = MANSET[durum.kategori];
     var manset = el('div', { class: 'at-manset', 'aria-hidden': 'true' }, [
       el('small', { text: m[0] }),
-      el('span', { text: m[1] || ('Bir atölye, ' + sayiAdi(durum.araclar.length) + ' araç.') })
+      el('span', { text: m[1] || ayar.mansetSon(durum.araclar.length) })
     ]);
     var ic = el('div', { class: 'at-yigin-ic' });
     var kartlar = liste.map(function (a, i) {
@@ -364,7 +375,7 @@
     var a = liste[durum.sira];
     if (!a) return bosCiz();
     var d = DENEYLER[a.deney];
-    var deneyKutusu = el('div', { class: 'at-deney ' + a.kategori });
+    var deneyKutusu = el('div', { class: 'at-deney ' + renk(a) });
     var yan = el('div', { class: 'at-yan' });
     var panel = el('div', { class: 'at-panel' });
 
@@ -373,10 +384,10 @@
       panel.appendChild(el('div', { class: 'at-panel-ust' }, [el('span', { text: '● KÜNYE' }), el('span', { text: ornek ? 'DENEYDEKİ İÇERİK ÖRNEKTİR' : '' })]));
       satirlar.forEach(function (s) { panel.appendChild(el('div', { text: s })); });
     }
-    var kunyeSatirlari = [
-      'adres: ' + (a.kapali ? 'erişim geçici olarak durduruldu' : alanAdi(a.baglanti)),
-      'kategori: ' + KATEGORI[a.kategori] + '   durum: ' + (a.kapali ? 'Yeniden yapılandırılıyor' : a.yapim ? 'Yapım aşamasında' : 'Aktif')
-    ];
+    var kunyeSatirlari = [];
+    if (a.kapali || a.baglanti) kunyeSatirlari.push('adres: ' + (a.kapali ? 'erişim geçici olarak durduruldu' : alanAdi(a.baglanti)));
+    kunyeSatirlari.push(ayar.kategoriAdi + ': ' + KATEGORI[a.kategori] + '   '
+      + (a.rozet ? 'etiket: ' + a.rozet : 'durum: ' + (a.kapali ? 'Yeniden yapılandırılıyor' : a.yapim ? 'Yapım aşamasında' : 'Aktif')));
 
     if (d) {
       var v = durum.deney[a.id] != null ? durum.deney[a.id] : d.kontrol.bas;
@@ -395,7 +406,7 @@
       yan.appendChild(el('label', { class: 'at-kontrol' }, [el('span', {}, [d.kontrol.ad, gosterge]), surgu]));
     } else {
       deneyKutusu.appendChild(el('span', { class: 'at-deney-et', text: 'Tanıtım' }));
-      deneyKutusu.appendChild(cizim(a.cizim, '', !a.yapim && !a.kapali));
+      deneyKutusu.appendChild(cizim(a.cizim, '', canli(a)));
       yan.appendChild(el('h2', { text: a.ad }));
       panelYaz(kunyeSatirlari, false);
     }
@@ -403,7 +414,8 @@
     yan.appendChild(noktali(a));
     var ilgi = ilgiCubugu(a);
     if (ilgi) yan.appendChild(ilgi);
-    if (!a.kapali) yan.appendChild(el('div', { class: 'at-dugmeler' }, [gitDugmesi(a, true)]));
+    var git = gitDugmesi(a, true);
+    if (git) yan.appendChild(el('div', { class: 'at-dugmeler' }, [git]));
 
     sahne.appendChild(el('div', { class: 'at-yakin' }, [
       el('div', { class: 'at-yakin-ust' }, [
@@ -414,7 +426,7 @@
       panel
     ]));
     sayacGuncelle(liste);
-    if (bagimsiz) { try { history.replaceState(null, '', '#' + a.id); } catch (e) {} }
+    if (bagimsiz && ayar.genel) { try { history.replaceState(null, '', '#' + a.id); } catch (e) {} }
   }
 
   /* ---------- IZGARA ---------- */
@@ -424,22 +436,22 @@
       ic.appendChild(kart(a, i, function () { durum.sira = i; gorunumSec('yakin'); }));
     });
     sahne.appendChild(el('div', { class: 'at-izgara' }, [
-      el('h2', {}, [buyukHarf(sayiAdi(durum.araclar.length)) + ' araç. ', el('i', { text: 'Tek atölye.' })]),
+      el('h2', {}, [buyukHarf(sayiAdi(durum.araclar.length)) + ' ' + ayar.birim + '. ', el('i', { text: ayar.izgaraSon })]),
       ic
     ]));
     sayacGuncelle(liste);
   }
 
   function bosCiz() {
-    sahne.appendChild(el('p', { class: 'at-yukleniyor', text: 'Bu aramayla eşleşen araç yok.' }));
+    sahne.appendChild(el('p', { class: 'at-yukleniyor', text: 'Bu aramayla eşleşen ' + ayar.birim + ' yok.' }));
     sayacGuncelle([]);
   }
 
   /* ---------- denetim ---------- */
   function sayacGuncelle(liste) {
-    document.getElementById('atSayac').textContent = (liste.length ? iki(durum.sira + 1) : '00') + ' / ' + iki(liste.length);
-    document.getElementById('atOnceki').disabled = durum.sira <= 0;
-    document.getElementById('atSonraki').disabled = durum.sira >= liste.length - 1;
+    bul('Sayac').textContent = (liste.length ? iki(durum.sira + 1) : '00') + ' / ' + iki(liste.length);
+    bul('Onceki').disabled = durum.sira <= 0;
+    bul('Sonraki').disabled = durum.sira >= liste.length - 1;
   }
 
   function ciz() {
@@ -450,20 +462,20 @@
     if (durum.gorunum === 'yakin') yakinCiz(liste);
     else if (durum.gorunum === 'izgara') izgaraCiz(liste);
     else akisCiz(liste);
-    if (bagimsiz && durum.gorunum !== 'yakin') { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+    if (bagimsiz && ayar.genel && durum.gorunum !== 'yakin') { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   }
 
   function gorunumSec(g) {
     durum.gorunum = g;
-    Array.prototype.forEach.call(document.querySelectorAll('[data-gorunum]'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-gorunum') === g)); });
+    hepsi('[data-gorunum]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-gorunum') === g)); });
     ciz();
-    if (g === 'yakin') olay('bolum', 'atolye-yakindan', false);
+    if (g === 'yakin') olay('bolum', ayar.ad + '-yakindan', false);
   }
 
   function kategoriSec(k) {
     durum.kategori = k;
     durum.sira = 0;
-    Array.prototype.forEach.call(document.querySelectorAll('[data-kategori]'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-kategori') === k)); });
+    hepsi('[data-kategori]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-kategori') === k)); });
     ciz();
   }
 
@@ -475,14 +487,14 @@
     ciz();
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('[data-gorunum]'), function (b) {
+  hepsi('[data-gorunum]').forEach(function (b) {
     b.addEventListener('click', function () { gorunumSec(b.getAttribute('data-gorunum')); });
   });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-kategori]'), function (b) {
+  hepsi('[data-kategori]').forEach(function (b) {
     b.addEventListener('click', function () { kategoriSec(b.getAttribute('data-kategori')); });
   });
-  document.getElementById('atOnceki').addEventListener('click', function () { adim(-1); });
-  document.getElementById('atSonraki').addEventListener('click', function () { adim(1); });
+  bul('Onceki').addEventListener('click', function () { adim(-1); });
+  bul('Sonraki').addEventListener('click', function () { adim(1); });
   var araZaman = null;
   araKutusu.addEventListener('input', function () {
     clearTimeout(araZaman);
@@ -498,7 +510,7 @@
   dar.addEventListener ? dar.addEventListener('change', function () { clearTimeout(olcuZaman); olcuZaman = setTimeout(ciz, 80); }) : null;
 
   /* tema: ana sayfadaki düğmeyle aynı davranış */
-  var tema = bagimsiz ? document.getElementById('theme') : null;
+  var tema = bagimsiz && ayar.genel ? document.getElementById('theme') : null;
   if (tema) tema.addEventListener('click', function () {
     var cur = kok.getAttribute('data-theme');
     var koyu = cur === 'dark' || (!cur && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -508,7 +520,7 @@
   /* kapaktaki Atölye kutusu: ana sayfa kitap gibi çevrildiğinde menüdeki
      Atölye bağlantısına tıklamış gibi davranır; öbür durumda bağlantı
      sayfayı #atolye bölümüne kaydırır */
-  if (!bagimsiz) document.addEventListener('click', function (e) {
+  if (!bagimsiz && ayar.genel) document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a.arac-atolye') : null;
     if (!a || !kok.classList.contains('kitap')) return;
     var menu = document.querySelector('nav.bar a[href="#atolye"]');
@@ -518,7 +530,7 @@
   });
 
   /* kapaktaki korpus alanı bir araç sözcüğüne tıklanınca o aracı yakından açar */
-  window.bbAtolye = {
+  if (ayar.genel) window.bbAtolye = {
     ac: function (ad) {
       var i = durum.araclar.map(function (a) { return a.ad; }).indexOf(ad);
       if (i < 0) return;
@@ -530,24 +542,72 @@
   };
 
   /* ---------- yükleme ---------- */
-  fetch('/data/site.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (site) {
+  siteVerisi.then(function (site) {
     durum.araclar = hazirla(site);
-    document.getElementById('atRozet').textContent = iki(durum.araclar.length);
-    var sayi = document.getElementById('atSayi');
-    if (sayi) sayi.textContent = '· ' + iki(durum.araclar.length) + ' araç';
-    var hedef = bagimsiz ? (location.hash || '').slice(1) : '';
+    bul('Rozet').textContent = iki(durum.araclar.length);
+    var sayi = document.getElementById(ayar.on + 'Sayi');
+    if (sayi) sayi.textContent = '· ' + iki(durum.araclar.length) + ' ' + ayar.birim;
+    var hedef = bagimsiz && ayar.genel ? (location.hash || '').slice(1) : '';
     if (hedef) {
       var i = durum.araclar.map(function (a) { return a.id; }).indexOf(hedef);
       if (i >= 0) { durum.sira = i; durum.gorunum = 'yakin'; }
     }
     gorunumSec(durum.gorunum);
-    if (bagimsiz) olay('bolum', 'atolye');
+    if (bagimsiz && ayar.genel) olay('bolum', 'atolye');
     /* ilgi özeti gelince yeniden çizilir; gelmezse çubuklar görünmez */
-    fetch('/api/atolye').then(function (r) { return r.ok ? r.json() : null; }).then(function (ilgi) {
+    if (ayar.ilgi) fetch('/api/atolye').then(function (r) { return r.ok ? r.json() : null; }).then(function (ilgi) {
       if (ilgi && ilgi.araclar && Object.keys(ilgi.araclar).length) { durum.ilgi = ilgi; ciz(); }
     }).catch(function () {});
   }).catch(function () {
     sahne.innerHTML = '';
-    sahne.appendChild(el('p', { class: 'at-yukleniyor' }, ['Araçlar yüklenemedi. Araçlara ', el('a', { href: '/', text: 'ana sayfadaki' }), ' kutulardan ulaşabilirsiniz.']));
+    sahne.appendChild(el('p', { class: 'at-yukleniyor', text: ayar.hata }));
+  });
+  }
+
+  /* ---------- iki bölüm ---------- */
+  // Site verisi bir kez okunur, iki bölüm de aynı yanıtı kullanır.
+  var siteVerisi = fetch('/data/site.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
+
+  var atolyeKok = document.getElementById('atolyeKok') || (bagimsiz ? document.getElementById('atolye') : null);
+  if (atolyeKok) kur({
+    kok: atolyeKok, on: 'at', ad: 'atolye', genel: true, ilgi: true,
+    kaynak: function (site) {
+      return ((site.kapak || {}).araclar || []).filter(function (x) { return String(x.baglanti || '').trim(); });
+    },
+    kategori: { ogrenci: 'Öğrenciler için', arastirma: 'Araştırma', etkinlik: 'Etkinlik ve yayın' },
+    varsayilan: 'ogrenci', renk: {}, kategoriAdi: 'kategori',
+    manset: {
+      hepsi: ['Araştırmanın altyapısı', null],
+      ogrenci: ['Öğrenciler için', 'Sor, konuş, dene.'],
+      arastirma: ['Araştırma', 'Veriyi konuştur.'],
+      etkinlik: ['Etkinlik ve yayın', 'Kongreden kitaba.']
+    },
+    mansetSon: function (n) { return 'Bir atölye, ' + sayiAdi(n) + ' araç.'; },
+    birim: 'araç', adsiz: 'Adsız araç', izgaraSon: 'Tek atölye.', olayOn: 'Atölye: ',
+    hata: 'Araçlar yüklenemedi. Sayfayı yenilemeyi deneyin.'
+  });
+
+  var calismaKok = document.getElementById('calismalarKok');
+  if (calismaKok) kur({
+    kok: calismaKok, on: 'cl', ad: 'calismalar', genel: false, ilgi: false,
+    kaynak: function (site) {
+      return ((site.calismalar || {}).kartlar || []).filter(function (x) { return String(x.baslik || '').trim(); }).map(function (x) {
+        return {
+          etiket: x.baslik, baslik: x.etiket, aciklama: x.metin, baglanti: x.baglanti, dugme: x.baglantiMetni,
+          rozet: x.etiket, kategori: x.kategori, cizim: x.cizim, deney: x.deney, durum: x.renk === 'sari' ? 'yapim' : ''
+        };
+      });
+    },
+    kategori: { tubitak: 'TÜBİTAK', bap: 'BAP', diger: 'Diğer projeler' },
+    varsayilan: 'diger', renk: { tubitak: 'ogrenci', bap: 'arastirma', diger: 'etkinlik' }, kategoriAdi: 'destek',
+    manset: {
+      hepsi: ['Projeler ve sistemler', null],
+      tubitak: ['TÜBİTAK', 'Ulusal ölçekte.'],
+      bap: ['BAP', 'Kurumun desteğiyle.'],
+      diger: ['Diğer projeler', 'Atölyeden çıkanlar.']
+    },
+    mansetSon: function (n) { return 'Süren işler, ' + sayiAdi(n) + ' çalışma.'; },
+    birim: 'çalışma', adsiz: 'Adsız çalışma', izgaraSon: 'Projeler ve sistemler.', olayOn: 'Çalışma: ',
+    hata: 'Çalışmalar yüklenemedi. Sayfayı yenilemeyi deneyin.'
   });
 })();

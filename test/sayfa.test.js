@@ -32,14 +32,18 @@ test('metinlerdeki HTML kaçırılır, var olan varlıklar korunur', () => {
   assert.doesNotMatch(html, /<script>alert/);
 });
 
-test('kart eklenince numara ve sayaç güncellenir, bağlantı ve etiket rengi işlenir', () => {
+test('çalışma kartı eklenince sayaç, yedek liste ve destek sekmeleri güncellenir', () => {
   const v = veri();
-  v.site.calismalar.kartlar.push({ baslik: 'Yeni', metin: 'Deneme', etiket: 'Kullanımda', renk: 'yesil', baglanti: 'https://daf-asistan.bbasaran.net', baglantiMetni: 'Asistanı aç' });
+  v.site.calismalar.kartlar.forEach((k) => { k.kategori = 'tubitak'; });
+  v.site.calismalar.kartlar.push({ baslik: 'Yeni', metin: 'Deneme', etiket: 'Kullanımda', renk: 'yesil', baglanti: 'https://daf-asistan.bbasaran.net', baglantiMetni: 'Asistanı aç', kategori: 'bap' });
   const html = sayfa.sayfayiUret(oku('index.html'), v);
   const no = String(v.site.calismalar.kartlar.length).padStart(2, '0');
+  assert.match(html, new RegExp('<b id="clRozet">' + no + '</b>'));
   assert.match(html, new RegExp('<p class="no">' + no + '</p>\\n          <h3>Yeni</h3>'));
-  assert.match(html, new RegExp('<span>' + no + '</span>\\n    </div>'));
   assert.match(html, /<a class="card-git" href="https:\/\/daf-asistan\.bbasaran\.net">Asistanı aç/);
+  assert.match(html, /data-kategori="tubitak"/);
+  assert.match(html, /data-kategori="bap"/);
+  assert.doesNotMatch(html, /data-kategori="diger"/);
 });
 
 test('yöntemde [[terim]] vurgulanır', () => {

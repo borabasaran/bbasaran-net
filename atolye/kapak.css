@@ -6,8 +6,10 @@
 .arac-link.arac-atolye:hover{border-color:rgba(214,164,74,.9);background:rgba(214,164,74,.14)}
 
 /* Ana sayfadaki Atölye bölümü: kitap sayfasının içinde biraz daha geniş durur */
-#atolye .wrap.at-ev{max-width:1240px}
-#atolye .at-ana{max-width:none;padding-inline:0;padding-bottom:0}
+#atolye .wrap.at-ev,#calismalar .wrap.at-ev{max-width:1240px}
+#atolye .at-ana,#calismalar .at-ana{max-width:none;padding-inline:0;padding-bottom:0}
+/* Çalışmalar aynı kart yığınını kullanır; başlığın altında biraz boşluk */
+#calismalar .wrap.at-ev > h2.mask{margin-bottom:clamp(14px,2vw,24px)}
 #atolye .at-kendi{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:right}
 #atolye .at-kendi a{color:var(--muted);text-decoration:none}
 #atolye .at-kendi a:hover{color:var(--accent)}

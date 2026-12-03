@@ -281,16 +281,29 @@
   </div>
 </section>
 
-<section class="sayfa pin" id="calismalar" aria-label="Çalışmalar">
-  <div class="pin-stage">
-    <div class="pin-head wrap">
-      <p class="eyebrow reveal"><span class="no">04</span> Çalışmalar</p>
+<section class="sayfa" id="calismalar" aria-label="Çalışmalar">
+  <div class="wrap at-ev">
+    <p class="eyebrow reveal"><span class="no">04</span> Çalışmalar</p>
 <!-- CALISMALAR:BASLA -->
-      <h2 class="mask">Yürüttüğüm projeler ve geliştirdiğim sistemler</h2>
-    </div>
-
-    <div class="pin-rail" id="rail">
-      <div class="pin-track" id="track">
+    <h2 class="mask">Yürüttüğüm projeler ve geliştirdiğim sistemler</h2>
+    <div class="at-ana" id="calismalarKok">
+      <div class="at-arac-cubugu">
+        <span class="at-rozet">Çalışmalar <b id="clRozet">06</b></span>
+        <label class="at-ara">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="5"></circle><path d="M11 11l3.5 3.5"></path></svg>
+          <span class="sr-only">Çalışma ara</span>
+          <input id="clAra" type="search" placeholder="Bir proje ya da sistem ara…" autocomplete="off">
+        </label>
+        <div class="at-sekme" role="tablist" aria-label="Görünüm">
+          <button type="button" role="tab" data-gorunum="akis" aria-selected="true">Akış</button>
+          <button type="button" role="tab" data-gorunum="yakin" aria-selected="false">Yakından</button>
+          <button type="button" role="tab" data-gorunum="izgara" aria-selected="false">Izgara</button>
+        </div>
+      </div>
+      <div class="at-sahne" id="clSahne" aria-live="polite">
+        <p class="at-yukleniyor">Çalışmalar hazırlanıyor…</p>
+        <noscript>
+      <div class="cl-yedek">
         <article class="card">
           <p class="no">01</p>
           <h3>Almanca Öğretiminde Kapsayıcı Sınıflar</h3>
@@ -321,22 +334,31 @@
           <p class="no">05</p>
           <h3>Okunabilirlik Derlemi</h3>
           <p>Almanca ders kitaplarından oluşturulan geniş ölçekli derlem ve kodlama hattı. Metin düzeyi kestiriminin ölçülmesi.</p>
-          <span class="chip warn">Geliştirme</span>
+          <span class="chip">Geliştirme</span>
         </article>
         <article class="card">
           <p class="no">06</p>
           <h3>Editörlü Kitap Sistemi</h3>
           <p>Akademik editörlü kitap bölümü başvurularının alındığı, hakem sürecinin ve yazışmaların yönetildiği platform.</p>
           <a class="card-git" href="https://kitap.bbasaran.net/">Buradan <span aria-hidden="true">→</span></a>
-          <span class="chip warn">Geliştirme</span>
+          <span class="chip">Geliştirme</span>
         </article>
       </div>
-    </div>
-
-    <div class="pin-meter">
-      <span>Kaydırarak gezin</span>
-      <span class="track"><span class="fill" id="pinfill"></span></span>
-      <span>06</span>
+        </noscript>
+      </div>
+      <div class="at-alt-cubuk">
+        <div class="at-sekme" role="tablist" aria-label="Destek türü">
+          <button type="button" role="tab" data-kategori="hepsi" aria-selected="true">Tümü</button>
+          <button type="button" role="tab" data-kategori="tubitak" aria-selected="false">TÜBİTAK</button>
+          <button type="button" role="tab" data-kategori="bap" aria-selected="false">BAP</button>
+          <button type="button" role="tab" data-kategori="diger" aria-selected="false">Diğer projeler</button>
+        </div>
+        <div class="at-gezinme">
+          <button type="button" class="at-ok" id="clOnceki" aria-label="Önceki çalışma">←</button>
+          <span class="at-sayac" id="clSayac">00 / 06</span>
+          <button type="button" class="at-ok" id="clSonraki" aria-label="Sonraki çalışma">→</button>
+        </div>
+      </div>
     </div>
 <!-- CALISMALAR:BITTI -->
   </div>
@@ -704,7 +726,7 @@
   <button type="button" id="onceki">← Önceki</button>
   <span class="kitap-no" id="sayfaNo">01 / 06</span>
   <button type="button" id="sonraki">Sonraki →</button>
-  <span class="kitap-alt kitap-surum">v1.23.0</span>
+  <span class="kitap-alt kitap-surum">v1.24.0</span>
 </div>
 
 <div class="ticker" aria-hidden="true">
@@ -717,7 +739,7 @@
 </div>
 
 <footer class="wrap">
-  <span>© 2026 Bora Başaran · v1.23.0</span>
+  <span>© 2026 Bora Başaran · v1.24.0</span>
   <span class="sep"></span>
   <button id="theme" style="font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;background:none;border:1px solid var(--line);color:var(--muted);padding:6px 12px;border-radius:2px;cursor:pointer">Tema</button>
 </footer>
