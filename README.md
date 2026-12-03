@@ -18,7 +18,9 @@ Statik site, derleme adımı yok:
 - `api/olay.js` — ziyaret istatistiklerini yazan sunucu işlevi
 - `atolye/` — Atölye sayfası (`bbasaran.net/atolye/`): araçların akış, yakından ve ızgara görünümleri
 - `api/atolye.js` — Atölye'deki ilgi çubukları için son yedi günün araç tıklama toplamları
-- `api/bibliolab.js` — BiblioLab'ın (`bibliolab.bbasaran.net`) kullanım olaylarını yazan sunucu işlevi
+- `olcum.js` — alt alan adı sitelerinin yüklediği ortak ölçüm betiği
+- `api/sayac.js` — `olcum.js`'in gönderdiği olayları yazan sunucu işlevi
+- `lib/siteler.js` — istatistiği izlenen alt alan adı siteleri
 - `scripts/guncelle.mjs` — aylık güncelleyici
 - `scripts/uret.mjs` — sayfayı verilerden elle yeniden üretir
 - `robots.txt`, `sitemap.xml` — arama motorları için; panel ve API dizine alınmaz
@@ -91,34 +93,47 @@ Sayfa, Supabase'deki `bb_olaylar` tablosuna dört tür olay yazar: `ziyaret`, `b
 
 Gereken Vercel ortam değişkenleri: `SUPABASE_URL` ve `SUPABASE_ANAHTAR` (Supabase gizli anahtarı). Bunlar tanımlı değilse sayaç sessizce devre dışı kalır, site normal çalışır.
 
-## BiblioLab istatistikleri
+## Alt alan adı sitelerinin istatistikleri
 
-BiblioLab (`bibliolab.bbasaran.net`, ayrı depo `bibliolab-tr`) olaylarını `api/bibliolab.js` üzerinden Supabase'deki `bl_olaylar` tablosuna yazar. Panelin **İstatistik > BiblioLab** sekmesi kişi, tekrar gelen kişi, analiz, işlenen kayıt, veri kaynağı ve yapay zekâ isteklerini gösterir (`api/panel.js`, `eylem: 'bibliolab'`).
+Alt alan adı siteleri ortak `olcum.js` betiğini yükler; betik olayları `api/sayac.js` üzerinden Supabase'deki `site_olaylar` tablosuna yazar. Panelin **İstatistik > Sitelerim** sekmesi her siteyi bir satırda gösterir: kişi, ziyaret, olay ve son hareket. Panele bu tarayıcıdan son bakıştan beri hareket gelen sitelerin yanında turuncu bir nokta ve "yeni" sayısı çıkar; üst menüdeki İstatistik sekmesinde de kaç sitede yeni hareket olduğu görünür. Bir siteye tıklayınca ayrıntısı açılır (özet, günlük kişi, olaylar, etiketler, nereden gelindi, sayfalar, son hareketler) ve işaret silinir. Son bakışlar paneli açan tarayıcının `localStorage`'ında tutulur.
 
-- Olay türleri: `ziyaret`, `analiz`, `yz`. Alanlar: `sayfa` (rehberli/uzman), `kaynak`, `alt`, `kayit`, `basari`, `ziyaretci`, `oturum`, `cihaz`, `ulke`.
-- `ziyaretci`, BiblioLab'ın `bl_z` çerezindeki rastgele numaradır (1 yıl). bbasaran.net'in kendi sayacı çerezsiz kalır.
-- Uç nokta yalnızca `https://bibliolab.bbasaran.net` ve `https://borabasaran.github.io` kaynaklarından gelen isteği kabul eder. Tablo yoksa ya da ayar eksikse sessizce geçer.
+Bir site eklemek:
+
+1. `lib/siteler.js` listesine kayıt ekleyin (`kimlik`, `ad`, `alan`).
+2. Sitenin sayfalarına şu satırı ekleyin:
+
+```html
+<script src="https://bbasaran.net/olcum.js" data-site="KIMLIK" defer></script>
+```
+
+Ziyaretler kendiliğinden sayılır (her sayfa yolu için oturumda bir kez). Siteye özel olaylar için `window.bbOlcum('tur', { ad, etiket, sayi, basari })` çağrılır; betikten önce çağrılabilmesi için sayfaya şu satır eklenebilir:
+
+```html
+<script>window.bbOlcum=window.bbOlcum||function(){(window.bbOlcumKuyruk=window.bbOlcumKuyruk||[]).push(arguments);};</script>
+```
+
+Sitenin bir içerik güvenlik politikası (CSP) varsa `script-src` için `https://bbasaran.net`, `connect-src` için `https://bbasaran.net` eklenmelidir.
+
+- Alanlar: `site`, `tur` (`ziyaret` ya da siteye özel), `yol` (sorgusuz sayfa yolu), `gelis` (gelinen alan adı ya da `etiket:x`), `ad`, `etiket`, `sayi`, `basari`, `ziyaretci`, `oturum`, `cihaz`, `ulke`.
+- `ziyaretci`, her sitenin kendi alan adındaki `bb_z` çerezinde tutulan rastgele numaradır (1 yıl). Siteler arasında paylaşılmaz. bbasaran.net'in kendi sayacı çerezsiz kalır.
+- `api/sayac.js` yalnızca `lib/siteler.js`'de kayıtlı ve kendi alan adından gelen olayı kabul eder. Tablo yoksa ya da ayar eksikse sessizce geçer.
 
 Tablo, aynı Supabase projesinde bir kez şu SQL ile kurulur:
 
 ```sql
-create table if not exists public.bl_olaylar (
+create table if not exists public.site_olaylar (
   id bigint generated always as identity primary key,
   olusturuldu timestamptz not null default now(),
   gun date not null default (now() at time zone 'Europe/Istanbul')::date,
-  tur text not null check (tur in ('ziyaret','analiz','yz')),
-  sayfa text check (sayfa in ('rehberli','uzman')),
-  kaynak text,
-  alt text,
-  kayit integer check (kayit >= 0),
-  basari boolean,
-  ziyaretci text,
-  oturum text,
-  cihaz text,
-  ulke text
+  site text not null,
+  tur text not null,
+  yol text, gelis text, ad text, etiket text,
+  sayi integer check (sayi >= 0),
+  basari boolean, ziyaretci text, oturum text, cihaz text, ulke text
 );
-create index if not exists bl_olaylar_gun_idx on public.bl_olaylar (gun);
-alter table public.bl_olaylar enable row level security;
+create index if not exists site_olaylar_site_gun_idx on public.site_olaylar (site, gun);
+create index if not exists site_olaylar_gun_idx on public.site_olaylar (gun);
+alter table public.site_olaylar enable row level security;
 ```
 
 RLS açık ve politika yoktur: yazma ve okuma yalnızca sunucudaki gizli anahtarla olur.
