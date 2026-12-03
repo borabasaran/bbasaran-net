@@ -9,7 +9,7 @@ const o = [
   { site: 'bibliolab', olusturuldu: '2026-12-01T08:06:00Z', gun: '2026-12-01', tur: 'yz', ad: 'yorum', etiket: 'Kendi anahtarı', basari: false, ziyaretci: 'aaaaaaaa' },
   { site: 'bibliolab', olusturuldu: '2026-12-02T09:00:00Z', gun: '2026-12-02', tur: 'ziyaret', yol: '/uzman.html', ziyaretci: 'bbbbbbbb' },
   { site: 'bibliolab', olusturuldu: '2026-12-03T10:00:00Z', gun: '2026-12-03', tur: 'analiz', ad: 'openalex', etiket: 'OpenAlex', sayi: 30, ziyaretci: 'aaaaaaaa' },
-  { site: 'ilan', olusturuldu: '2026-12-03T11:00:00Z', gun: '2026-12-03', tur: 'ziyaret', yol: '/', ziyaretci: 'cccccccc' }
+  { site: 'puanlama', olusturuldu: '2026-12-03T11:00:00Z', gun: '2026-12-03', tur: 'ziyaret', yol: '/', ziyaretci: 'cccccccc' }
 ];
 
 test('site ayrıntısı kişi, tekrar gelen, olay ve etiket olarak özetlenir', () => {
@@ -24,21 +24,21 @@ test('site ayrıntısı kişi, tekrar gelen, olay ve etiket olarak özetlenir', 
 });
 
 test('site listesi son bakıştan sonraki hareketleri sayar', () => {
-  const s = sitelerOzet(o, { bibliolab: '2026-12-02T00:00:00Z', ilan: '2026-12-03T12:00:00Z' });
+  const s = sitelerOzet(o, { bibliolab: '2026-12-02T00:00:00Z', puanlama: '2026-12-03T12:00:00Z' });
   const b = s.find(x => x.kimlik === 'bibliolab');
-  const i = s.find(x => x.kimlik === 'ilan');
+  const i = s.find(x => x.kimlik === 'puanlama');
   assert.deepStrictEqual([b.kisi, b.ziyaret, b.olay, b.yeni, b.yeniOlay], [2, 2, 3, 2, 1]);
   assert.deepStrictEqual([i.kisi, i.yeni], [1, 0]);
-  assert.strictEqual(s.find(x => x.kimlik === 'kongre').son, null);
+  assert.strictEqual(s.find(x => x.kimlik === 'arsi').son, null);
 });
 
 test('toplayıcı yalnızca kayıtlı siteyi kendi alan adından kabul eder', () => {
-  assert.strictEqual(satirKur({ site: 'ilan', tur: 'ziyaret' }, 'https://kitap.bbasaran.net'), null);
+  assert.strictEqual(satirKur({ site: 'puanlama', tur: 'ziyaret' }, 'https://arsi.bbasaran.net'), null);
   assert.strictEqual(satirKur({ site: 'yok', tur: 'ziyaret' }, 'https://yok.bbasaran.net'), null);
-  const z = satirKur({ site: 'ilan', tur: 'ziyaret', yol: '/abone?x=1', gelis: 'https://www.google.com/search?q=a', ziyaretci: 'ab12cd34ef56', cihaz: 'telefon' }, 'https://ilan.bbasaran.net', 'TR');
-  assert.deepStrictEqual(z, { site: 'ilan', tur: 'ziyaret', yol: '/abonex1', gelis: 'google.com', ad: null, etiket: null, sayi: null,
+  const z = satirKur({ site: 'puanlama', tur: 'ziyaret', yol: '/yonetim.html?x=1', gelis: 'https://www.google.com/search?q=a', ziyaretci: 'ab12cd34ef56', cihaz: 'telefon' }, 'https://puanlama.bbasaran.net', 'TR');
+  assert.deepStrictEqual(z, { site: 'puanlama', tur: 'ziyaret', yol: '/yonetim.htmlx1', gelis: 'google.com', ad: null, etiket: null, sayi: null,
     basari: null, ziyaretci: 'ab12cd34ef56', oturum: null, cihaz: 'telefon', ulke: 'TR' });
-  const k = satirKur({ site: 'ilan', tur: 'ziyaret', gelis: 'https://ilan.bbasaran.net/x', etiket: 'whatsapp' }, 'https://ilan.bbasaran.net');
+  const k = satirKur({ site: 'puanlama', tur: 'ziyaret', gelis: 'https://puanlama.bbasaran.net/x', etiket: 'whatsapp' }, 'https://puanlama.bbasaran.net');
   assert.strictEqual(k.gelis, 'etiket:whatsapp');
   const a = satirKur({ site: 'bibliolab', tur: 'Analiz', ad: 'Konu!', etiket: 'TR Dizin + Scopus CSV<b>', sayi: -1, basari: 'evet' }, 'https://bibliolab.bbasaran.net');
   assert.deepStrictEqual([a.tur, a.ad, a.etiket, a.sayi, a.basari], ['analiz', 'konu', 'TR Dizin + Scopus CSVb', null, null]);
