@@ -1,194 +1,7 @@
 {
   "aciklama": "OpenAlex'te bulunan ama yayinlar.json icinde gorunmeyen kayitlar. Siteye YANSIMAZ. Gozden gecirip gercekten yeni olanlari dogru kunyesiyle yayinlar.json icine tasiyin.",
   "guncellendi": "2026-12-02",
-  "adaylar": [
-    {
-      "yil": 2025,
-      "baslik": "Mensch vs. KI: Bewertung im Fremdsprachenunterricht",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2024,
-      "baslik": "Rethinking AI in Education: A Comparative Study of Custom and External Systems",
-      "kaynak": "International Workshop on Artificial Intelligence and Education (WAIE)",
-      "doi": "https://doi.org/10.1109/waie63876.2024.00011"
-    },
-    {
-      "yil": 2023,
-      "baslik": "Katalog Oluşturma: Türkiye'de Yabancı Dil Olarak Almanca Öğretimi için Ders Kitapları: 1940-2023",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2023,
-      "baslik": "Eğitim Bilimlerinde Uluslararası Teori, Araştırma ve İncelemeler - Ekim 2023",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2023,
-      "baslik": "Wird der Einsatz von KI den Bedarf an Fremdsprachenlehrern in Schulen beeinflussen?",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2023,
-      "baslik": "Hessen Eyaleti Kamusal Yapılanma Örneğiyle Çok Dillilik",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2022,
-      "baslik": "Mobile Learning and Readiness of Ongoing Foreign Language Teacher Candidates for Future Retrospective Studies",
-      "kaynak": "English Language Teaching",
-      "doi": "https://doi.org/10.5539/elt.v15n2p9"
-    },
-    {
-      "yil": 2022,
-      "baslik": "New Trends in Educational Sciences",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2022,
-      "baslik": "ACADEMIC STUDIES IN EDUCATIONAL SCIENCES",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2022,
-      "baslik": "Eğitim Bilimleri Alanında Uluslararası Araştırmalar IX",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2022,
-      "baslik": "Eğitim Bilimleri Alanındaki Gelişmeler",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2017,
-      "baslik": "As a Constructivist Approach Mobile Language Learning",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2017,
-      "baslik": "Mobile Learning On the way to Independence Foreign Language Learning? International Conference",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2017,
-      "baslik": "From a Diachronic Perspective, the Textbooks Problematic in case German as a Foreign Language in Turkey",
-      "kaynak": "Kafkas Üniversitesi Sosyal Bilimler Enstitüsü Dergisi",
-      "doi": "https://doi.org/10.9775/kausbed.2017.003"
-    },
-    {
-      "yil": 2017,
-      "baslik": "Lexikografische Innovation – Innovative Lexikografie. Bi- und multilinguale Wörterbücher in Gegenwart und Zukunft: Projekte, Konzepte, Visionen.",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2016,
-      "baslik": "History Based Perspective on Innovational Technology in Language",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2016,
-      "baslik": "Die Entwicklung der Mobiltechnologien und deren Sprachpädagogische Implikationsmöglichkeiten am Beispiel der Deutschlehrer Abteilung der Anadolu Universtiät",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2016,
-      "baslik": "Theory-based insights and outlooks of Innovations for German as a Foreign Language Teachers Daily Routine",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2016,
-      "baslik": "Mobile Language Learning Heading into the new learning culture",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2016,
-      "baslik": "Mobile App A Solution For Lacking Interaction in Mass Lectures",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2016,
-      "baslik": "Mobile Language Teaching as a realized vision",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2015,
-      "baslik": "Apps instead of Teachers for foreign Language Learning",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2015,
-      "baslik": "Foreign language teaching under technological pressure",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2015,
-      "baslik": "Yabancı dil öğretiminide m öğrenme ve olası hazır bulunuşluk",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2015,
-      "baslik": "Students’ Aptitude to Edutainment",
-      "kaynak": "Procedia - Social and Behavioral Sciences",
-      "doi": "https://doi.org/10.1016/j.sbspro.2015.01.539"
-    },
-    {
-      "yil": 2014,
-      "baslik": "Technological effigies for closing cultural gaps as an Opportunity in case of German Foreign Language teacher education",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2013,
-      "baslik": "Technology for Prospective Data Collection from and for German Teacher Candidates",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2013,
-      "baslik": "Turizm İçin Almanca II [Deutsch für Tourismus II]",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2007,
-      "baslik": "Lese- und Bibliotheksbenutzungsgewohnheiten der Lehrerkandidaten der Abteilungen für Deutschlehrerausbildung an der Anadolu und Istanbul Universität",
-      "kaynak": "Istanbul University-Cerrahpaşa - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2003,
-      "baslik": "Yabancı Dil Öğretiminde Sözsüz İletişim - Beden Dili",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    },
-    {
-      "yil": 2002,
-      "baslik": "Lehrbuchanalyse 'Hallo, Freunde!-6' im bereich Deutsch als zweite fremdsprache an den Türkischen primarschulen (Am beispiel der lehrenden und des curriculums)",
-      "kaynak": "Anadolu University - AVESIS",
-      "doi": ""
-    }
-  ],
+  "adaylar": [],
   "yoksayilanlar": [
     "The Resilience Responsibility Gap: how institutions distribute the burden of adaptation under AI-driven structural disruption",
     "The Resilience Responsibility Gap",
@@ -210,6 +23,37 @@
     "A Descriptive Analysis of Online Seminars Attended by Turkish Teachers in Germany during the Covid-19 Epidemic Period",
     "Yabancı Dil Öğretiminde Teknoloji Kullanımına İlişkin Hazırlanmış Lisansüstü Tez",
     "Teknolojik Gelişme ve Araştırma Arasında Yabancı Dil Öğretimi İçin Kritik Bir B",
-    "Der wortschatz, die qual der wahl für den türkischen lehrbuchautor?"
+    "Der wortschatz, die qual der wahl für den türkischen lehrbuchautor?",
+    "Lehrbuchanalyse 'Hallo, Freunde!-6' im bereich Deutsch als zweite fremdsprache an den Türkischen primarschulen (Am beispiel der lehrenden und des curriculums)",
+    "Yabancı Dil Öğretiminde Sözsüz İletişim - Beden Dili",
+    "Lese- und Bibliotheksbenutzungsgewohnheiten der Lehrerkandidaten der Abteilungen für Deutschlehrerausbildung an der Anadolu und Istanbul Universität",
+    "Turizm İçin Almanca II [Deutsch für Tourismus II]",
+    "Technology for Prospective Data Collection from and for German Teacher Candidates",
+    "Technological effigies for closing cultural gaps as an Opportunity in case of German Foreign Language teacher education",
+    "Students’ Aptitude to Edutainment",
+    "Yabancı dil öğretiminide m öğrenme ve olası hazır bulunuşluk",
+    "Foreign language teaching under technological pressure",
+    "Apps instead of Teachers for foreign Language Learning",
+    "Mobile Language Teaching as a realized vision",
+    "Mobile App A Solution For Lacking Interaction in Mass Lectures",
+    "Mobile Language Learning Heading into the new learning culture",
+    "Theory-based insights and outlooks of Innovations for German as a Foreign Language Teachers Daily Routine",
+    "Die Entwicklung der Mobiltechnologien und deren Sprachpädagogische Implikationsmöglichkeiten am Beispiel der Deutschlehrer Abteilung der Anadolu Universtiät",
+    "History Based Perspective on Innovational Technology in Language",
+    "Lexikografische Innovation – Innovative Lexikografie. Bi- und multilinguale Wörterbücher in Gegenwart und Zukunft: Projekte, Konzepte, Visionen.",
+    "From a Diachronic Perspective, the Textbooks Problematic in case German as a Foreign Language in Turkey",
+    "Mobile Learning On the way to Independence Foreign Language Learning? International Conference",
+    "As a Constructivist Approach Mobile Language Learning",
+    "Eğitim Bilimleri Alanındaki Gelişmeler",
+    "Eğitim Bilimleri Alanında Uluslararası Araştırmalar IX",
+    "ACADEMIC STUDIES IN EDUCATIONAL SCIENCES",
+    "New Trends in Educational Sciences",
+    "Mobile Learning and Readiness of Ongoing Foreign Language Teacher Candidates for Future Retrospective Studies",
+    "Hessen Eyaleti Kamusal Yapılanma Örneğiyle Çok Dillilik",
+    "Wird der Einsatz von KI den Bedarf an Fremdsprachenlehrern in Schulen beeinflussen?",
+    "Eğitim Bilimlerinde Uluslararası Teori, Araştırma ve İncelemeler - Ekim 2023",
+    "Katalog Oluşturma: Türkiye'de Yabancı Dil Olarak Almanca Öğretimi için Ders Kitapları: 1940-2023",
+    "Rethinking AI in Education: A Comparative Study of Custom and External Systems",
+    "Mensch vs. KI: Bewertung im Fremdsprachenunterricht"
   ]
 }
